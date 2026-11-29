@@ -115,6 +115,10 @@
     background-image: radial-gradient(#f5ecd7 1.1px, transparent 1.6px), radial-gradient(var(--mustard) 1px, transparent 1.5px);
     background-size: 9px 9px; background-position: 0 0, 4.5px 4.5px;
   }
+  .patch-ticking {
+    background-color: #fffaf0;
+    background-image: repeating-linear-gradient(90deg, var(--navy) 0 2.5px, transparent 2.5px 7px);
+  }
   .patch svg { background: var(--aida); border-radius: 2px; padding: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
   .link b { display: block; font-size: .95rem; line-height: 1.3; }
   .link span.sub { display: block; color: var(--muted); font-size: .85rem; font-style: italic; margin-top: 2px; }
@@ -137,6 +141,11 @@
         <div class="motif" id="motif" aria-hidden="true"></div>
 
         <nav class="links">
+          <a class="link" href="today.html">
+            <span class="patch patch-ticking"><span data-icon="sun"></span></span>
+            <span><b>My Day</b><span class="sub">Weather, tasks, habits and a daily briefing</span></span>
+            <span class="arrow" aria-hidden="true">›</span>
+          </a>
           <a class="link" href="quilt.html">
             <span class="patch patch-calico"><span data-icon="quiltblock"></span></span>
             <span><b>My No-Spend Quilt</b><span class="sub">One patch for each no-spend day</span></span>
@@ -177,6 +186,7 @@
     ],
     tree: ['..G..', '.GGG.', '.GGG.', 'GGGGG', 'GGGGG', '..B..', '..B..'],
     tulip: ['R.R.R', 'RRRRR', '.RRR.', '..G..', 'G.G.G', '.GGG.', '..G..'],
+    sun: ['Y..Y..Y', '.Y.Y.Y.', '..YYY..', 'YYYYYYY', '..YYY..', '.Y.Y.Y.', 'Y..Y..Y'],
     star: ['...Y...', '...Y...', 'YYYYYYY', '.YYYYY.', '..YYY..', '.YY.YY.', 'Y.....Y'],
     quiltblock: ['RR.YRR', 'R.YY.R', '.YRRY.', 'YRRRRY', 'R.YY.R', 'RR.YRR']
   };

@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Day</title>
+<meta name="description" content="A personal daily dashboard: weather, a smart briefing, tasks, habits, water and more.">
+<meta name="theme-color" content="#f3efe9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d13" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Day">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0644f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3efe9;
+    --text: #1d1b22;
+    --muted: #6c6775;
+    --faint: #a29dab;
+    --card: rgba(255, 255, 255, .62);
+    --card-solid: #fbf9f6;
+    --card-border: rgba(255, 255, 255, .8);
+    --line: rgba(29, 27, 34, .08);
+    --chip: rgba(29, 27, 34, .05);
+    --accent: #e0644f;
+    --accent-soft: rgba(224, 100, 79, .14);
+    --blue: #4f7cf7;
+    --blue-soft: rgba(79, 124, 247, .14);
+    --green: #24a07a;
+    --green-soft: rgba(36, 160, 122, .14);
+    --gold: #e3a52f;
+    --gold-soft: rgba(227, 165, 47, .16);
+    --plum: #8b5cf6;
+    --plum-soft: rgba(139, 92, 246, .14);
+    --shadow: 0 12px 32px -14px rgba(50, 35, 70, .28);
+    --blob-opacity: .75;
+    --b1: #8ec5ff; --b2: #ffd28a; --b3: #b8f0d8;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c0d13;
+      --text: #f2f0f7;
+      --muted: #a09cae;
+      --faint: #6b6779;
+      --card: rgba(30, 31, 43, .58);
+      --card-solid: #1a1b25;
+      --card-border: rgba(255, 255, 255, .07);
+      --line: rgba(255, 255, 255, .08);
+      --chip: rgba(255, 255, 255, .06);
+      --accent-soft: rgba(224, 100, 79, .2);
+      --blue-soft: rgba(79, 124, 247, .22);
+      --green-soft: rgba(36, 160, 122, .22);
+      --gold-soft: rgba(227, 165, 47, .2);
+      --plum-soft: rgba(139, 92, 246, .22);
+      --shadow: 0 14px 34px -14px rgba(0, 0, 0, .7);
+      --blob-opacity: .38;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c0d13;
+    --text: #f2f0f7;
+    --muted: #a09cae;
+    --faint: #6b6779;
+    --card: rgba(30, 31, 43, .58);
+    --card-solid: #1a1b25;
+    --card-border: rgba(255, 255, 255, .07);
+    --line: rgba(255, 255, 255, .08);
+    --chip: rgba(255, 255, 255, .06);
+    --accent-soft: rgba(224, 100, 79, .2);
+    --blue-soft: rgba(79, 124, 247, .22);
+    --green-soft: rgba(36, 160, 122, .22);
+    --gold-soft: rgba(227, 165, 47, .2);
+    --plum-soft: rgba(139, 92, 246, .22);
+    --shadow: 0 14px 34px -14px rgba(0, 0, 0, .7);
+    --blob-opacity: .38;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input, textarea, select { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---- living background ---- */
+  .blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: var(--blob-opacity); transition: opacity 1s; }
+  .blobs i { position: absolute; border-radius: 50%; filter: blur(70px); transition: background 2s ease; }
+  .blobs i:nth-child(1) { width: 70vmax; height: 70vmax; left: -25vmax; top: -30vmax; background: var(--b1); animation: drift1 26s ease-in-out infinite alternate; }
+  .blobs i:nth-child(2) { width: 55vmax; height: 55vmax; right: -25vmax; top: 10vmax; background: var(--b2); animation: drift2 32s ease-in-out infinite alternate; }
+  .blobs i:nth-child(3) { width: 60vmax; height: 60vmax; left: -10vmax; bottom: -35vmax; background: var(--b3); animation: drift3 28s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(12vmax, 10vmax) scale(1.1); } }
+  @keyframes drift2 { to { transform: translate(-14vmax, 8vmax) scale(.9); } }
+  @keyframes drift3 { to { transform: translate(10vmax, -12vmax) scale(1.08); } }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px);
+  }
+
+  /* ---- header + hero ---- */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .greet { margin: 0; font-weight: 700; font-size: .95rem; color: var(--muted); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
+    background: var(--card); border: 1px solid var(--card-border);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .hero { margin: 8px 0 18px; }
+  .clock { font-family: "Instrument Serif", Georgia, serif; font-size: 5.4rem; line-height: .9; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .clock small { font-family: "Manrope", sans-serif; font-size: 1rem; font-weight: 700; color: var(--muted); margin-left: 6px; letter-spacing: .04em; }
+  .date { margin: 8px 0 0; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.6rem; line-height: 1.1; }
+  .headline { margin: 10px 0 0; color: var(--muted); font-weight: 500; font-size: .98rem; min-height: 1.4em; }
+
+  /* ---- grid ---- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+    border-radius: 26px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    text-align: left;
+    animation: rise .6s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  .span2 { grid-column: span 2; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  .label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .label .pill { margin-left: auto; letter-spacing: 0; text-transform: none; font-weight: 700; font-size: .78rem; padding: 3px 9px; border-radius: 99px; background: var(--chip); color: var(--muted); }
+  .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- weather ---- */
+  .wx { color: #fff; border: 0; overflow: hidden; background: linear-gradient(160deg, var(--wx1, #5b8def), var(--wx2, #2d5bc4)); transition: background 1s; }
+  .wx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,.22), transparent 55%); pointer-events: none; }
+  .wx > * { position: relative; z-index: 1; }
+  .wx-place { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .82rem; font-weight: 700; opacity: .92; }
+  .wx-place button { margin-left: auto; font-size: .74rem; font-weight: 600; opacity: .85; padding: 4px 8px; border-radius: 99px; background: rgba(255,255,255,.16); }
+  .wx-now { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .wx-temp { font-family: "Instrument Serif", Georgia, serif; font-size: 5rem; line-height: 1; letter-spacing: -.03em; }
+  .wx-icon svg { width: 86px; height: 86px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.18)); }
+  .wx-cond { margin: 0; font-weight: 800; font-size: 1.1rem; }
+  .wx-sub { margin: 2px 0 0; font-size: .86rem; opacity: .85; font-weight: 500; }
+  .hourly { display: flex; gap: 6px; overflow-x: auto; margin: 14px -16px 0; padding: 0 16px 2px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .hourly::-webkit-scrollbar { display: none; }
+  .hr { flex: none; width: 54px; padding: 9px 0 8px; border-radius: 16px; text-align: center; background: rgba(255,255,255,.12); scroll-snap-align: start; }
+  .hr.now { background: rgba(255,255,255,.28); }
+  .hr b { display: block; font-size: .72rem; font-weight: 700; opacity: .85; }
+  .hr svg { width: 30px; height: 30px; margin: 4px 0 2px; }
+  .hr span { display: block; font-weight: 800; font-size: .95rem; }
+  .hr em { display: block; font-style: normal; font-size: .68rem; font-weight: 700; color: #cfe6ff; min-height: 1em; }
+  .wx-foot { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin-top: 12px; align-items: end; }
+  .arc svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .arc-labels { display: flex; justify-content: space-between; font-size: .7rem; font-weight: 700; opacity: .85; margin-top: 2px; }
+  .wx-stats { display: grid; gap: 6px; }
+  .wx-stat { display: flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 600; padding: 6px 9px; border-radius: 12px; background: rgba(255,255,255,.12); }
+  .wx-stat .ico { width: 15px; height: 15px; opacity: .9; }
+  .wx-stat b { margin-left: auto; font-weight: 800; }
+  .wx-setup p { margin: 6px 0 14px; opacity: .9; }
+  .wx-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 14px; background: #fff; color: #1f3f8f; font-weight: 800; }
+  .wx-btn:active { transform: scale(.97); }
+  .search { position: relative; margin-top: 12px; }
+  .search input { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-solid); color: var(--text); outline: none; }
+  .wx .search input { border: 0; background: rgba(255,255,255,.2); color: #fff; }
+  .wx .search input::placeholder { color: rgba(255,255,255,.75); }
+  .results { margin-top: 6px; display: grid; gap: 4px; }
+  .results button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-weight: 600; }
+  .wx .results button { background: rgba(255,255,255,.18); }
+  .results small { opacity: .7; font-weight: 500; margin-left: 6px; }
+
+  /* ---- briefing ---- */
+  .brief-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .brief-list li { display: flex; align-items: flex-start; gap: 12px; font-weight: 600; font-size: .93rem; line-height: 1.35; animation: rise .5s both; }
+  .brief-list .bi { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; }
+  .brief-list .bi .ico { width: 17px; height: 17px; }
+  .brief-list li > span:last-child { padding-top: 7px; }
+  .t-blue { background: var(--blue-soft); color: var(--blue); }
+  .t-gold { background: var(--gold-soft); color: var(--gold); }
+  .t-coral { background: var(--accent-soft); color: var(--accent); }
+  .t-green { background: var(--green-soft); color: var(--green); }
+  .t-plum { background: var(--plum-soft); color: var(--plum); }
+
+  /* ---- focus ---- */
+  .focus input { width: 100%; border: 0; outline: none; background: transparent; font-family: "Instrument Serif", Georgia, serif; font-size: 1.65rem; line-height: 1.15; padding: 0; }
+  .focus input::placeholder { color: var(--faint); font-style: italic; }
+
+  /* ---- tasks ---- */
+  .tasks { display: grid; gap: 2px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .task { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); transition: opacity .3s, transform .3s; }
+  .task:last-child { border-bottom: 0; }
+  .check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--faint); display: grid; place-items: center; transition: all .2s; }
+  .check svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 3.2; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s .05s; }
+  .task.done .check { background: var(--green); border-color: var(--green); }
+  .task.done .check svg { stroke-dashoffset: 0; }
+  .task.done .ttext { color: var(--faint); text-decoration: line-through; }
+  .task.pop .check { animation: pop .35s; }
+  @keyframes pop { 50% { transform: scale(1.25); } }
+  .ttext { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .tdel { flex: none; width: 30px; height: 30px; border-radius: 10px; color: var(--faint); display: grid; place-items: center; }
+  .tdel .ico { width: 16px; height: 16px; }
+  .add { display: flex; gap: 8px; }
+  .add input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--chip); outline: none; }
+  .add input:focus { border-color: var(--accent); }
+  .add button { flex: none; width: 44px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .add button:active { transform: scale(.94); }
+  .empty { margin: 0 0 10px; color: var(--muted); font-size: .9rem; }
+
+  /* ---- rings ---- */
+  .ring-tile { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .ring-tile .label { align-self: stretch; }
+  .ring { position: relative; width: 112px; height: 112px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .trk { stroke: var(--chip); }
+  .ring .val { stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
+  .ring-center { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; }
+  .ring-center b { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+  .ring-center small { font-size: .72rem; color: var(--muted); font-weight: 700; margin-top: 3px; }
+  .ring-cap { margin: 10px 0 0; font-size: .82rem; color: var(--muted); font-weight: 600; }
+  .water-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .water-btns button { height: 36px; border-radius: 12px; font-weight: 800; display: grid; place-items: center; }
+  .water-btns .plus { padding: 0 16px; background: var(--blue); color: #fff; }
+  .water-btns .minus { width: 36px; background: var(--chip); color: var(--muted); }
+  .water-btns button:active { transform: scale(.94); }
+  .ring.full .val { filter: drop-shadow(0 0 6px var(--blue)); }
+
+  /* ---- habits ---- */
+  .habit { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .habit:last-child { border-bottom: 0; padding-bottom: 0; }
+  .habit-name { font-weight: 700; }
+  .habit-streak { font-size: .76rem; font-weight: 700; color: var(--muted); }
+  .dots { grid-column: span 2; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .dot { aspect-ratio: 1; max-height: 38px; border-radius: 12px; background: var(--chip); font-size: .72rem; font-weight: 800; color: var(--muted); display: grid; place-items: center; transition: transform .15s, background .2s; }
+  .dot.today { box-shadow: inset 0 0 0 2px var(--hc); color: var(--text); }
+  .dot.on { background: var(--hc); color: #fff; }
+  .dot[disabled] { opacity: .4; cursor: default; }
+  .dot:not([disabled]):active { transform: scale(.88); }
+
+  /* ---- small tiles ---- */
+  .link-tile, .mini { display: flex; flex-direction: column; min-height: 150px; }
+  .mini-big { font-family: "Instrument Serif", Georgia, serif; font-size: 2.6rem; line-height: 1; margin: auto 0 4px; }
+  .mini-big small { font-family: "Manrope", sans-serif; font-size: .85rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .mini-sub { margin: 0; font-size: .82rem; color: var(--muted); font-weight: 600; line-height: 1.35; }
+  .go { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; background: var(--chip); color: var(--muted); }
+  .go .ico { width: 15px; height: 15px; }
+  .link-tile:active, .breathe-tile:active { transform: scale(.98); }
+  .patchwork { display: grid; grid-template-columns: repeat(3, 14px); gap: 2px; margin: 2px 0 10px; }
+  .patchwork i { width: 14px; height: 14px; border-radius: 3px; }
+  .kid-row { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; padding: 3px 0; }
+  .kid-row b { font-size: 1.15rem; font-weight: 800; }
+  .kids { margin-top: auto; }
+  .breathe-orb { width: 54px; height: 54px; border-radius: 50%; margin: auto 0 12px 10px; background: radial-gradient(circle at 35% 30%, #c4b5fd, var(--plum)); animation: orb 10s ease-in-out infinite; box-shadow: 0 0 0 10px var(--plum-soft); }
+  @keyframes orb { 0%, 100% { transform: scale(.8); } 40% { transform: scale(1.05); } }
+  .breathe-tile b { font-weight: 800; font-size: 1rem; }
+
+  /* ---- notes ---- */
+  .notes textarea { width: 100%; min-height: 96px; border: 0; outline: none; resize: vertical; background: transparent; line-height: 1.5; font-weight: 500; padding: 0; }
+  .notes textarea::placeholder { color: var(--faint); }
+  .saved { opacity: 0; transition: opacity .3s; }
+  .saved.show { opacity: 1; }
+
+  .foot { text-align: center; color: var(--muted); font-size: .82rem; font-weight: 600; margin: 22px 0 0; }
+  .foot a { color: var(--accent); }
+
+  /* ---- sheet ---- */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 8, 20, .35); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet-wrap.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+    background: var(--card-solid); border-radius: 28px 28px 0 0;
+    padding: 10px 18px calc(env(safe-area-inset-bottom) + 24px);
+    transform: translateY(100%); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .sheet-wrap.open .sheet { transform: none; }
+  .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 12px; }
+  .sheet h2 { margin: 0 0 14px; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 1.9rem; display: flex; align-items: center; justify-content: space-between; }
+  .sheet h2 button { font-family: "Manrope", sans-serif; font-size: .9rem; font-weight: 800; color: var(--accent); }
+  .field { display: block; margin-bottom: 16px; }
+  .field > span { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .field input:not([type="checkbox"]) { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--chip); outline: none; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg { display: flex; padding: 4px; border-radius: 14px; background: var(--chip); }
+  .seg button { flex: 1; padding: 9px 0; border-radius: 11px; font-weight: 700; color: var(--muted); }
+  .seg button.on { background: var(--card-solid); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .loc-now { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
+  .soft-btn { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+
+  /* ---- breathe overlay ---- */
+  .breathe { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; align-content: center; gap: 34px; background: radial-gradient(circle at 50% 40%, #3b2a7a, #120d26 70%); color: #fff; opacity: 0; pointer-events: none; transition: opacity .4s; text-align: center; }
+  .breathe.open { opacity: 1; pointer-events: auto; }
+  .big-orb { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ddd6fe, #8b5cf6 60%, #5b21b6); box-shadow: 0 0 80px rgba(139, 92, 246, .6); transform: scale(.55); transition: transform 4s ease-in-out; }
+  .big-orb.in { transform: scale(1); }
+  .big-orb.out { transform: scale(.55); transition-duration: 6s; }
+  .breathe p { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: 2.2rem; }
+  .breathe small { display: block; font-size: .9rem; opacity: .7; margin-top: 6px; font-family: "Manrope", sans-serif; font-weight: 600; }
+  .breathe .close { position: absolute; top: calc(env(safe-area-inset-top) + 16px); right: 16px; padding: 10px 16px; border-radius: 99px; background: rgba(255,255,255,.14); font-weight: 700; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); z-index: 40; transform: translate(-50%, 140%); background: #1d1b22; color: #fff; padding: 12px 18px; border-radius: 16px; font-weight: 700; font-size: .9rem; box-shadow: 0 10px 30px rgba(0,0,0,.3); transition: transform .35s cubic-bezier(.2, .8, .2, 1); max-width: calc(100% - 32px); text-align: center; }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blobs i, .breathe-orb { animation: none; }
+    .tile, .brief-list li { animation: none; }
+  }
+  @media (min-width: 560px) {
+    .app { padding-top: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="app">
+  <header class="top">
+    <p class="greet" id="greet">Hello</p>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="clock"><span id="clock">--:--</span><small id="ampm"></small></div>
+    <p class="date" id="date"></p>
+    <p class="headline" id="headline"></p>
+  </section>
+
+  <main class="grid">
+    <section class="tile span2 wx" id="wx" style="animation-delay:.05s"></section>
+
+    <section class="tile span2" style="animation-delay:.1s">
+      <p class="label">Your briefing <span class="pill" id="briefCount"></span></p>
+      <ul class="brief-list" id="brief"></ul>
+    </section>
+
+    <section class="tile span2 focus" style="animation-delay:.15s">
+      <p class="label"><svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Today's focus</p>
+      <input id="focus" type="text" maxlength="90" placeholder="What matters most today?" enterkeyhint="done">
+    </section>
+
+    <section class="tile span2" style="animation-delay:.2s">
+      <p class="label">Tasks <span class="pill" id="taskCount"></span></p>
+      <ul class="tasks" id="tasks"></ul>
+      <form class="add" id="addForm" autocomplete="off">
+        <input id="addInput" type="text" maxlength="120" placeholder="Add a task" enterkeyhint="done">
+        <button type="submit" aria-label="Add task"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </form>
+    </section>
+
+    <section class="tile ring-tile" id="waterTile" style="animation-delay:.25s"></section>
+    <section class="tile ring-tile" id="yearTile" style="animation-delay:.28s"></section>
+
+    <section class="tile span2" id="habitsTile" style="animation-delay:.32s"></section>
+
+    <a class="tile link-tile" href="quilt.html" id="quiltTile" style="animation-delay:.36s"></a>
+    <a class="tile link-tile" href="millie.html" id="choreTile" style="animation-delay:.38s"></a>
+
+    <section class="tile mini" id="countTile" style="animation-delay:.42s"></section>
+    <button class="tile mini breathe-tile" id="breatheTile" style="animation-delay:.44s">
+      <p class="label">Calm minute</p>
+      <span class="breathe-orb"></span>
+      <b>Breathe with me</b>
+      <p class="mini-sub">One minute, six slow breaths</p>
+    </button>
+
+    <section class="tile span2 notes" style="animation-delay:.48s">
+      <p class="label">Notes <span class="pill saved" id="saved">Saved</span></p>
+      <textarea id="notes" placeholder="Grocery list, ideas, things to remember…"></textarea>
+    </section>
+  </main>
+
+  <p class="foot"><a href="index.html">Home</a> · Everything saves right on this phone</p>
+</div>
+
+<div class="sheet-wrap" id="sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="grab"></div>
+    <h2>Settings <button id="sheetDone">Done</button></h2>
+    <label class="field"><span>Your name</span><input id="setName" type="text" maxlength="30"></label>
+    <div class="field"><span>Look</span><div class="seg" id="setTheme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+    <div class="field"><span>Temperature</span><div class="seg" id="setUnit"><button data-v="F">°F</button><button data-v="C">°C</button></div></div>
+    <div class="field"><span>Weather location</span>
+      <div class="loc-now" id="locNow"></div>
+      <button class="soft-btn" id="useLoc">Use my location</button>
+      <div class="search"><input id="setCity" type="search" placeholder="Or search for a city"><div class="results" id="setResults"></div></div>
+    </div>
+    <div class="field"><span>Countdown</span>
+      <div class="row2"><input id="setCountName" type="text" maxlength="24" placeholder="Name"><input id="setCountDate" type="date"></div>
+    </div>
+    <label class="field"><span>Water goal (glasses)</span><input id="setWater" type="number" min="1" max="20" inputmode="numeric"></label>
+    <div class="field"><span>Habits</span>
+      <div style="display:grid;gap:8px"><input id="setH0" type="text" maxlength="20"><input id="setH1" type="text" maxlength="20"><input id="setH2" type="text" maxlength="20"></div>
+    </div>
+  </div>
+</div>
+
+<div class="breathe" id="breathe" aria-hidden="true">
+  <button class="close" id="breatheClose">Close</button>
+  <div class="big-orb" id="bigOrb"></div>
+  <div><p id="breatheWord">Get comfy</p><small id="breatheLeft"></small></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'today-dashboard-v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- helpers ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDay(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / 864e5); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtTime(d) { return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function fmtHour(d) { return d.toLocaleTimeString([], { hour: 'numeric' }).replace(':00', ''); }
+  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  var toastT;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2400); }
+
+  var ICONS = {
+    umbrella: '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v6a2 2 0 0 0 4 0"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+    sunset: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7.5l3 3 3-3"/>',
+    sunrise: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 10V4M9 6.5l3-3 3 3"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.5 3 8 3a2 2 0 0 0 0 4M12 7s1.5-4 4-4a2 2 0 0 1 0 4"/>',
+    wind: '<path d="M3 8h10a3 3 0 1 0-3-3M3 16h13a3 3 0 1 1-3 3M3 12h17"/>',
+    patch: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    pin: '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+    snow: '<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>',
+    leaf: '<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    uv: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'
+  };
+  function ico(n, extra) { return '<svg class="ico" viewBox="0 0 24 24"' + (extra || '') + '>' + ICONS[n] + '</svg>'; }
+
+  // ---------- state ----------
+  function defaults() {
+    return {
+      v: 1, name: 'Allie', theme: 'auto', unit: 'F', loc: null, weather: null,
+      tasks: [], focus: { date: '', text: '' }, water: { date: '', n: 0 }, waterGoal: 8,
+      habits: [{ name: 'Move my body', days: {} }, { name: 'Read', days: {} }, { name: 'Bed by 10', days: {} }],
+      countdown: null, notes: ''
+    };
+  }
+  var S = (function () {
+    var d = defaults(), s = readJSON(KEY);
+    if (!s || typeof s !== 'object') return d;
+    for (var k in d) if (!(k in s)) s[k] = d[k];
+    if (!Array.isArray(s.habits) || s.habits.length < 3) s.habits = d.habits;
+    if (!Array.isArray(s.tasks)) s.tasks = [];
+    return s;
+  })();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function applyTheme() {
+    if (S.theme === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', S.theme);
+  }
+  applyTheme();
+
+  var TODAY = dayKey(new Date());
+  function rollover() {
+    // finished tasks from earlier days are cleared; unfinished ones carry forward
+    S.tasks = S.tasks.filter(function (t) { return !t.done || t.doneOn === TODAY; });
+    if (S.focus.date !== TODAY) S.focus = { date: TODAY, text: '' };
+    if (S.water.date !== TODAY) S.water = { date: TODAY, n: 0 };
+    save();
+  }
+  rollover();
+
+  // ---------- weather ----------
+  var COND = {
+    0: ['Clear', 'clear'], 1: ['Mostly clear', 'clear'], 2: ['Partly cloudy', 'partly'], 3: ['Cloudy', 'cloudy'],
+    45: ['Foggy', 'fog'], 48: ['Icy fog', 'fog'],
+    51: ['Light drizzle', 'rain'], 53: ['Drizzle', 'rain'], 55: ['Heavy drizzle', 'rain'], 56: ['Freezing drizzle', 'rain'], 57: ['Freezing drizzle', 'rain'],
+    61: ['Light rain', 'rain'], 63: ['Rain', 'rain'], 65: ['Heavy rain', 'rain'], 66: ['Freezing rain', 'rain'], 67: ['Freezing rain', 'rain'],
+    71: ['Light snow', 'snow'], 73: ['Snow', 'snow'], 75: ['Heavy snow', 'snow'], 77: ['Snow grains', 'snow'],
+    80: ['Showers', 'rain'], 81: ['Showers', 'rain'], 82: ['Heavy showers', 'rain'], 85: ['Snow showers', 'snow'], 86: ['Snow showers', 'snow'],
+    95: ['Thunderstorms', 'storm'], 96: ['Storms with hail', 'storm'], 99: ['Storms with hail', 'storm']
+  };
+  function cond(code, isDay) {
+    var c = COND[code] || ['—', 'cloudy'];
+    var name = c[0];
+    if (isDay && code === 0) name = 'Sunny';
+    if (isDay && code === 1) name = 'Mostly sunny';
+    return { name: name, kind: c[1] };
+  }
+  var SUN_SVG = '<circle cx="16" cy="16" r="6.5" fill="#FFC93C"/><g stroke="#FFC93C" stroke-width="2.2" stroke-linecap="round"><path d="M16 3.5v3M16 25.5v3M3.5 16h3M25.5 16h3M7.2 7.2l2.1 2.1M22.7 22.7l2.1 2.1M7.2 24.8l2.1-2.1M22.7 9.3l2.1-2.1"/></g>';
+  var MOON_SVG = '<path d="M21 22.5A9.5 9.5 0 0 1 13.2 6.6 9.5 9.5 0 1 0 25.6 19a9.4 9.4 0 0 1-4.6 3.5z" fill="#F4E7B8"/>';
+  var CLOUD = '<path d="M9 25h14.5a5.5 5.5 0 0 0 .6-10.97A7.5 7.5 0 0 0 9.6 15.2 5 5 0 0 0 9 25z" fill="#fff"/>';
+  var CLOUD_GREY = '<path d="M9 25h14.5a5.5 5.5 0 0 0 .6-10.97A7.5 7.5 0 0 0 9.6 15.2 5 5 0 0 0 9 25z" fill="#E3E9F2"/>';
+  function wxIcon(code, isDay) {
+    var k = cond(code, isDay).kind, body = '';
+    var orb = isDay ? SUN_SVG : MOON_SVG;
+    if (k === 'clear') body = orb;
+    else if (k === 'partly') body = '<g transform="translate(-1 -3) scale(.78)">' + orb + '</g>' + CLOUD;
+    else if (k === 'cloudy') body = '<g transform="translate(5 -5) scale(.8)" opacity=".7">' + CLOUD_GREY + '</g>' + CLOUD;
+    else if (k === 'fog') body = '<g transform="translate(0 -4)">' + CLOUD + '</g><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"><path d="M7 25h18M10 29h13"/></g>';
+    else if (k === 'rain') body = '<g transform="translate(0 -5)">' + CLOUD + '</g><g stroke="#9FD3FF" stroke-width="2.4" stroke-linecap="round"><path d="M11 24l-1.5 4M16.5 24 15 28M22 24l-1.5 4"/></g>';
+    else if (k === 'snow') body = '<g transform="translate(0 -5)">' + CLOUD + '</g><g fill="#fff"><circle cx="10.5" cy="25" r="1.6"/><circle cx="16" cy="28" r="1.6"/><circle cx="21.5" cy="25" r="1.6"/></g>';
+    else if (k === 'storm') body = '<g transform="translate(0 -5)">' + CLOUD_GREY + '</g><path d="M17.5 19 12.5 26h4l-2 5.5 6.5-8h-4l2-4.5z" fill="#FFC93C"/>';
+    return '<svg viewBox="0 0 32 32" aria-hidden="true">' + body + '</svg>';
+  }
+  function T(c) { return Math.round(S.unit === 'F' ? c * 9 / 5 + 32 : c); }
+  function speed(kmh) { return S.unit === 'F' ? Math.round(kmh * .621) + ' mph' : Math.round(kmh) + ' km/h'; }
+
+  var GRAD = {
+    clear: ['#4aa3ff', '#2559d6'], partly: ['#5b9ae8', '#3664c2'], cloudy: ['#7f93ab', '#4d5f78'], fog: ['#93a0b0', '#5f6c7e'],
+    rain: ['#4c6889', '#263b58'], snow: ['#9db7d6', '#5d7fa8'], storm: ['#4a4f74', '#1d2036'],
+    night: ['#2a3473', '#0d1233'], dusk: ['#f39a62', '#7b4bb8'], dawn: ['#ffb38a', '#7c7fd6']
+  };
+  var BLOBS = {
+    dawn: ['#ffb38a', '#ff9fbf', '#a9b8ff'], day: ['#8ec5ff', '#ffd28a', '#b8f0d8'],
+    dusk: ['#ff9a6b', '#c792ff', '#ff7f9f'], night: ['#5446c4', '#2346a8', '#8a4df0'],
+    grey: ['#a8b6c8', '#c9c2d8', '#9fc2c9']
+  };
+
+  function sunTimes() {
+    var w = S.weather;
+    if (!w || !w.daily) return null;
+    var i = w.daily.time.indexOf(TODAY);
+    if (i < 0) return null;
+    return { rise: new Date(w.daily.sunrise[i]), set: new Date(w.daily.sunset[i]), nextRise: w.daily.sunrise[i + 1] ? new Date(w.daily.sunrise[i + 1]) : null, i: i };
+  }
+  function phaseNow() {
+    var now = new Date(), st = sunTimes();
+    var rise = st ? st.rise : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7);
+    var set = st ? st.set : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 17, 30);
+    var hr = 36e5;
+    if (Math.abs(now - rise) < hr) return 'dawn';
+    if (Math.abs(now - set) < hr) return 'dusk';
+    if (now > rise && now < set) return 'day';
+    return 'night';
+  }
+  function paintBackground() {
+    var ph = phaseNow(), w = S.weather, set = BLOBS[ph];
+    if (w && w.current && ph === 'day') {
+      var k = cond(w.current.weather_code, 1).kind;
+      if (k !== 'clear' && k !== 'partly') set = BLOBS.grey;
+    }
+    var r = document.documentElement.style;
+    r.setProperty('--b1', set[0]); r.setProperty('--b2', set[1]); r.setProperty('--b3', set[2]);
+  }
+
+  function hourIndex(w) {
+    var cur = w.current.time.slice(0, 13) + ':00';
+    var i = w.hourly.time.indexOf(cur);
+    return i < 0 ? 0 : i;
+  }
+
+  function renderWeather() {
+    var el = $('wx'), w = S.weather;
+    if (!S.loc) {
+      el.style.setProperty('--wx1', GRAD.clear[0]); el.style.setProperty('--wx2', GRAD.clear[1]);
+      el.innerHTML = '<div class="wx-setup"><p class="wx-place">' + ico('pin') + ' Weather</p>' +
+        '<div class="wx-now"><span class="wx-cond" style="font-size:1.5rem">See your forecast</span><span class="wx-icon">' + wxIcon(2, 1) + '</span></div>' +
+        '<p>Hour by hour, plus heads-ups in your briefing — like when rain is coming.</p>' +
+        '<button class="wx-btn" id="wxLocate">' + ico('pin') + ' Use my location</button>' +
+        '<div class="search"><input id="wxCity" type="search" placeholder="Or type a city" enterkeyhint="search"><div class="results" id="wxResults"></div></div></div>';
+      $('wxLocate').onclick = locate;
+      wireCitySearch($('wxCity'), $('wxResults'));
+      return;
+    }
+    if (!w || !w.current) {
+      el.innerHTML = '<p class="wx-place">' + ico('pin') + ' ' + esc(S.loc.name) + '</p><p class="wx-cond" style="margin-top:22px">Loading the sky…</p><p class="wx-sub">' + (weatherErr ? esc(weatherErr) : 'One moment') + '</p>';
+      return;
+    }
+    var c = w.current, isDay = !!c.is_day, cd = cond(c.weather_code, isDay), ph = phaseNow();
+    var g = GRAD[cd.kind];
+    if (cd.kind === 'clear' || cd.kind === 'partly') g = ph === 'night' ? GRAD.night : ph === 'dusk' ? GRAD.dusk : ph === 'dawn' ? GRAD.dawn : g;
+    else if (!isDay) g = [shade(g[0]), shade(g[1])];
+    el.style.setProperty('--wx1', g[0]); el.style.setProperty('--wx2', g[1]);
+
+    var st = sunTimes(), di = st ? st.i : 0;
+    var hi = T(w.daily.temperature_2m_max[di]), lo = T(w.daily.temperature_2m_min[di]);
+    var idx = hourIndex(w), hours = '';
+    for (var i = idx; i < Math.min(idx + 24, w.hourly.time.length); i++) {
+      var t = new Date(w.hourly.time[i]), p = w.hourly.precipitation_probability[i];
+      hours += '<div class="hr' + (i === idx ? ' now' : '') + '"><b>' + (i === idx ? 'Now' : fmtHour(t)) + '</b>' +
+        wxIcon(w.hourly.weather_code[i], w.hourly.is_day[i]) + '<span>' + T(w.hourly.temperature_2m[i]) + '°</span><em>' + (p >= 20 ? p + '%' : '') + '</em></div>';
+    }
+    var age = Date.now() - (w.fetchedAt || 0);
+    var upd = age < 6e4 ? 'Just now' : 'Updated ' + fmtTime(new Date(w.fetchedAt));
+    if (weatherErr && age > 36e5) upd = 'Offline · ' + upd.toLowerCase();
+
+    el.innerHTML =
+      '<p class="wx-place">' + ico('pin') + ' ' + esc(S.loc.name) + '<button id="wxRefresh" aria-label="Refresh weather">' + upd + '</button></p>' +
+      '<div class="wx-now"><span class="wx-temp">' + T(c.temperature_2m) + '°</span><span class="wx-icon">' + wxIcon(c.weather_code, isDay) + '</span></div>' +
+      '<p class="wx-cond">' + cd.name + '</p>' +
+      '<p class="wx-sub">Feels like ' + T(c.apparent_temperature) + '° · H ' + hi + '° L ' + lo + '°</p>' +
+      '<div class="hourly">' + hours + '</div>' +
+      '<div class="wx-foot">' + sunArc(st) +
+        '<div class="wx-stats">' +
+          '<div class="wx-stat">' + ico('wind') + 'Wind<b>' + speed(c.wind_speed_10m) + '</b></div>' +
+          '<div class="wx-stat">' + ico('drop') + 'Humidity<b>' + Math.round(c.relative_humidity_2m) + '%</b></div>' +
+          '<div class="wx-stat">' + ico('uv') + 'UV max<b>' + Math.round(w.daily.uv_index_max[di] || 0) + '</b></div>' +
+        '</div></div>';
+    $('wxRefresh').onclick = function () { fetchWeather(true); };
+  }
+  function shade(hex) {
+    var n = parseInt(hex.slice(1), 16), f = .62;
+    var r = Math.round((n >> 16) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  function sunArc(st) {
+    if (!st) return '<div></div>';
+    var now = new Date(), f = (now - st.rise) / (st.set - st.rise), up = f >= 0 && f <= 1;
+    var fc = Math.max(0, Math.min(1, f)), th = Math.PI * (1 - fc);
+    var x = (100 + 88 * Math.cos(th)).toFixed(1), y = (62 - 52 * Math.sin(th)).toFixed(1);
+    var left = up ? Math.max(0, st.set - now) : 0;
+    var lh = Math.floor(left / 36e5), lm = Math.round((left % 36e5) / 6e4);
+    return '<div class="arc"><svg viewBox="0 0 200 70" aria-hidden="true">' +
+      '<path d="M12 62 A88 52 0 0 1 188 62" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 5"/>' +
+      (up ? '<path d="M12 62 A88 52 0 0 1 ' + x + ' ' + y + '" fill="none" stroke="#FFD66B" stroke-width="3" stroke-linecap="round"/>' : '') +
+      '<line x1="0" y1="62" x2="200" y2="62" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>' +
+      (up ? '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#FFD66B"/><circle cx="' + x + '" cy="' + y + '" r="12" fill="#FFD66B" opacity=".25"/>' : '') +
+      (up ? '<text x="100" y="50" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Manrope">' + (lh ? lh + 'h ' : '') + lm + 'm of light left</text>' : '<text x="100" y="50" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Manrope" opacity=".85">Sun is down</text>') +
+      '</svg><div class="arc-labels"><span>↑ ' + fmtTime(st.rise) + '</span><span>' + fmtTime(st.set) + ' ↓</span></div></div>';
+  }
+
+  var weatherErr = '', fetching = false;
+  function fetchWeather(force) {
+    if (!S.loc || fetching) return;
+    var w = S.weather;
+    if (!force && w && w.fetchedAt && Date.now() - w.fetchedAt < 15 * 6e4 && w.lat === S.loc.lat && w.lon === S.loc.lon) return;
+    fetching = true;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + S.loc.lat + '&longitude=' + S.loc.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m' +
+      '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max' +
+      '&timezone=auto&forecast_days=3';
+    fetch(url).then(function (r) { if (!r.ok) throw new Error('Weather service said ' + r.status); return r.json(); })
+      .then(function (d) {
+        d.fetchedAt = Date.now(); d.lat = S.loc.lat; d.lon = S.loc.lon;
+        S.weather = d; weatherErr = ''; save();
+        if (force) toast('Weather updated');
+      })
+      .catch(function () { weatherErr = "Couldn't reach the weather right now."; if (force) toast(weatherErr); })
+      .then(function () { fetching = false; renderAll(); });
+  }
+  function setLoc(lat, lon, name) {
+    S.loc = { lat: Math.round(lat * 1000) / 1000, lon: Math.round(lon * 1000) / 1000, name: name || 'My location' };
+    S.weather = null; save(); renderAll(); fetchWeather(true);
+  }
+  function locate() {
+    if (!navigator.geolocation) { toast('Location is not available here — try searching a city.'); return; }
+    toast('Finding you…');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var lat = p.coords.latitude, lon = p.coords.longitude;
+      setLoc(lat, lon, 'My location');
+      fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=en')
+        .then(function (r) { return r.json(); })
+        .then(function (d) { var n = d.city || d.locality; if (n && S.loc) { S.loc.name = n; save(); renderAll(); } })
+        .catch(function () {});
+      closeSheet();
+    }, function () { toast("Couldn't get your location — try searching a city."); }, { timeout: 12000, maximumAge: 36e5 });
+  }
+  function wireCitySearch(input, out) {
+    var t;
+    input.addEventListener('input', function () {
+      clearTimeout(t);
+      var q = input.value.trim();
+      if (q.length < 2) { out.innerHTML = ''; return; }
+      t = setTimeout(function () {
+        fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' + encodeURIComponent(q))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var res = d.results || [];
+            out.innerHTML = res.length ? res.map(function (r, i) {
+              return '<button data-i="' + i + '">' + esc(r.name) + '<small>' + esc([r.admin1, r.country_code].filter(Boolean).join(', ')) + '</small></button>';
+            }).join('') : '<small style="opacity:.7">No places found</small>';
+            out.onclick = function (ev) {
+              var b = ev.target.closest('button'); if (!b) return;
+              var r = res[+b.dataset.i];
+              input.value = ''; out.innerHTML = '';
+              setLoc(r.latitude, r.longitude, r.name);
+              closeSheet();
+            };
+          }).catch(function () { out.innerHTML = '<small style="opacity:.7">Search is offline</small>'; });
+      }, 300);
+    });
+  }
+
+  // ---------- clock + hero ----------
+  function greeting(h) { return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 22 ? 'Good evening' : 'Good night'; }
+  function renderClock() {
+    var d = new Date(), h = d.getHours();
+    var parts = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).split(' ');
+    $('clock').textContent = parts[0];
+    $('ampm').textContent = parts[1] || '';
+    $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    $('greet').textContent = greeting(h) + (S.name ? ', ' + S.name : '');
+  }
+  function renderHeadline() {
+    var w = S.weather, bits = [];
+    if (w && w.current) {
+      var cd = cond(w.current.weather_code, w.current.is_day);
+      bits.push(cd.name + ' and ' + T(w.current.temperature_2m) + '°');
+    }
+    var left = S.tasks.filter(function (t) { return !t.done; }).length;
+    if (left) bits.push(plural(left, 'thing') + ' on your list');
+    else if (S.tasks.length) bits.push('your list is clear');
+    var s = bits.join(', ');
+    $('headline').textContent = s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : 'Make it a good one.';
+  }
+
+  // ---------- briefing ----------
+  function quiltState() {
+    var q = readJSON('nospend-quilt'), year = 2027, now = startOfDay(new Date());
+    var start = new Date(year, 0, 1), end = new Date(year, 11, 31);
+    var days = (q && q.days) || {};
+    var count = Object.keys(days).length, saved = 0;
+    for (var k in days) saved += +days[k].amt || 0;
+    var d = new Date(Math.min(now, end)), streak = 0;
+    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (d >= start && days[dayKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    return { before: now < start, after: now > end, startsIn: daysBetween(now, start), count: count, saved: saved, streak: streak, sewnToday: !!days[TODAY] };
+  }
+  function countdown() {
+    var now = startOfDay(new Date());
+    if (S.countdown && S.countdown.date) {
+      var d = parseDay(S.countdown.date);
+      return { name: S.countdown.name || 'The big day', date: d, days: daysBetween(now, d) };
+    }
+    var x = new Date(now.getFullYear(), 11, 25);
+    if (x < now) x = new Date(now.getFullYear() + 1, 11, 25);
+    return { name: 'Christmas', date: x, days: daysBetween(now, x) };
+  }
+
+  function renderBrief() {
+    var items = [], now = new Date(), w = S.weather;
+    if (w && w.current && w.hourly) {
+      var idx = hourIndex(w), H = w.hourly, curKind = cond(w.current.weather_code, 1).kind;
+      var wet = function (i) { var k = cond(H.weather_code[i], 1).kind; return k === 'rain' || k === 'storm' || k === 'snow'; };
+      if (curKind === 'rain' || curKind === 'storm' || curKind === 'snow') {
+        var stop = -1;
+        for (var i = idx + 1; i < Math.min(idx + 12, H.time.length); i++) if (!wet(i) && H.precipitation_probability[i] < 35) { stop = i; break; }
+        var word = curKind === 'snow' ? 'Snow' : 'Rain';
+        items.push(['umbrella', 't-blue', stop > 0 ? word + ' now — should ease up around ' + fmtHour(new Date(H.time[stop])) + '.' : word + ' on and off for the next while. Keep an umbrella handy.']);
+      } else {
+        for (var j = idx + 1; j < Math.min(idx + 13, H.time.length); j++) {
+          if (H.precipitation_probability[j] >= 50) {
+            var snow = cond(H.weather_code[j], 1).kind === 'snow';
+            items.push([snow ? 'snow' : 'umbrella', 't-blue', (snow ? 'Snow' : 'Rain') + ' likely around ' + fmtHour(new Date(H.time[j])) + ' (' + H.precipitation_probability[j] + '%). ' + (snow ? 'Leave a little early.' : 'Grab an umbrella.')]);
+            break;
+          }
+        }
+      }
+      var feels = w.current.apparent_temperature;
+      if (feels <= 0) items.push(['thermo', 't-blue', 'Feels like ' + T(feels) + '° out there. Coat, hat, the works.']);
+      else if (feels >= 31) items.push(['thermo', 't-coral', 'Feels like ' + T(feels) + '°. Drink extra water and find some shade.']);
+      var st = sunTimes();
+      if (st) {
+        var di = st.i, D = w.daily;
+        if (D.temperature_2m_max[di + 1] != null) {
+          var diff = D.temperature_2m_max[di + 1] - D.temperature_2m_max[di];
+          var du = Math.round(S.unit === 'F' ? diff * 9 / 5 : diff);
+          if (Math.abs(diff) >= 5) items.push(['thermo', diff > 0 ? 't-coral' : 't-blue', 'Tomorrow is ' + Math.abs(du) + '° ' + (diff > 0 ? 'warmer' : 'colder') + ' — high of ' + T(D.temperature_2m_max[di + 1]) + '°.']);
+        }
+        if ((D.uv_index_max[di] || 0) >= 6 && now.getHours() < 15) items.push(['sun', 't-gold', 'UV gets strong around midday. Sunscreen if you head out.']);
+        if (now < st.set && now > st.rise) {
+          var left = st.set - now, lh = Math.floor(left / 36e5), lm = Math.round((left % 36e5) / 6e4);
+          if (left < 3 * 36e5) items.push(['sunset', 't-gold', 'Sunset at ' + fmtTime(st.set) + ' — ' + (lh ? lh + ' hr ' : '') + lm + ' min of daylight left.']);
+        } else if (now >= st.set && st.nextRise) {
+          items.push(['sunrise', 't-plum', 'Sunrise tomorrow at ' + fmtTime(st.nextRise) + '.']);
+        } else if (now <= st.rise) {
+          items.push(['sunrise', 't-plum', 'Sunrise at ' + fmtTime(st.rise) + '.']);
+        }
+      }
+    }
+    var left = S.tasks.filter(function (t) { return !t.done; }).length;
+    if (left) items.push(['check', 't-green', plural(left, 'task') + ' left today' + (S.focus.text ? '. Focus: ' + S.focus.text : '') + '.']);
+    else if (S.tasks.length) items.push(['check', 't-green', 'Every task is done. Look at you!']);
+
+    var h = now.getHours() + now.getMinutes() / 60;
+    var expected = Math.floor(S.waterGoal * Math.max(0, Math.min(1, (h - 8) / 12)));
+    if (S.water.n >= S.waterGoal) items.push(['drop', 't-blue', 'Water goal hit — ' + S.water.n + ' glasses.']);
+    else if (expected - S.water.n >= 2) items.push(['drop', 't-blue', "You're " + (expected - S.water.n) + ' glasses behind on water. Have one now?']);
+
+    var q = quiltState();
+    if (q.before && q.startsIn <= 60) items.push(['patch', 't-coral', 'Your No-Spend Quilt starts in ' + plural(q.startsIn, 'day') + '.']);
+    else if (!q.before && !q.after && !q.sewnToday && now.getHours() >= 17) items.push(['patch', 't-coral', "No patch sewn yet today. Was it a no-spend day?"]);
+
+    var cdn = countdown();
+    if (cdn.days >= 0 && cdn.days <= 45) items.push(['gift', 't-plum', cdn.days === 0 ? 'Today is ' + cdn.name + '!' : plural(cdn.days, 'day') + ' until ' + cdn.name + '.']);
+
+    if (!items.length) items.push(['leaf', 't-green', 'All quiet. Enjoy your day.']);
+    items = items.slice(0, 6);
+    $('briefCount').textContent = items.length + (items.length === 1 ? ' note' : ' notes');
+    $('brief').innerHTML = items.map(function (it, i) {
+      return '<li style="animation-delay:' + (i * .06) + 's"><span class="bi ' + it[1] + '">' + ico(it[0]) + '</span><span>' + esc(it[2]) + '</span></li>';
+    }).join('');
+  }
+
+  // ---------- tasks ----------
+  function renderTasks() {
+    var list = S.tasks.slice().sort(function (a, b) { return (a.done - b.done) || (a.created - b.created); });
+    var done = S.tasks.filter(function (t) { return t.done; }).length;
+    $('taskCount').textContent = S.tasks.length ? done + ' of ' + S.tasks.length : '';
+    $('tasks').innerHTML = list.length ? list.map(function (t) {
+      return '<li class="task' + (t.done ? ' done' : '') + '" data-id="' + t.id + '">' +
+        '<button class="check" data-act="toggle" aria-label="' + (t.done ? 'Mark not done' : 'Mark done') + '"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></button>' +
+        '<span class="ttext">' + esc(t.text) + '</span>' +
+        '<button class="tdel" data-act="del" aria-label="Delete task">' + ico('x') + '</button></li>';
+    }).join('') : '<p class="empty">Nothing yet. What needs doing today?</p>';
+  }
+  $('tasks').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var li = b.closest('.task'), t = S.tasks.find(function (x) { return x.id === li.dataset.id; });
+    if (!t) return;
+    if (b.dataset.act === 'toggle') {
+      t.done = !t.done; t.doneOn = t.done ? TODAY : null;
+      li.classList.toggle('done', t.done); li.classList.add('pop');
+      buzz(t.done ? 15 : 5);
+      save();
+      if (t.done && S.tasks.every(function (x) { return x.done; })) toast('All done for today!');
+      setTimeout(function () { renderTasks(); renderBrief(); renderHeadline(); }, 450);
+    } else {
+      S.tasks = S.tasks.filter(function (x) { return x !== t; });
+      save(); renderTasks(); renderBrief(); renderHeadline();
+    }
+  });
+  $('addForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = $('addInput').value.trim(); if (!v) return;
+    S.tasks.push({ id: uid(), text: v, done: false, doneOn: null, created: Date.now() });
+    $('addInput').value = '';
+    save(); renderTasks(); renderBrief(); renderHeadline(); buzz(8);
+  });
+
+  // ---------- focus + notes ----------
+  $('focus').addEventListener('input', function () { S.focus = { date: TODAY, text: this.value }; save(); });
+  $('focus').addEventListener('change', renderBrief);
+  $('focus').addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); });
+  var noteT;
+  $('notes').addEventListener('input', function () {
+    S.notes = this.value;
+    clearTimeout(noteT);
+    noteT = setTimeout(function () { save(); var s = $('saved'); s.classList.add('show'); setTimeout(function () { s.classList.remove('show'); }, 1200); }, 400);
+  });
+
+  // ---------- rings ----------
+  function ring(frac, color, center, full) {
+    var C = 2 * Math.PI * 44;
+    return '<div class="ring' + (full ? ' full' : '') + '"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/>' +
+      '<circle class="val" cx="50" cy="50" r="44" stroke="' + color + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - Math.min(1, frac))).toFixed(1) + '"/></svg>' +
+      '<div class="ring-center">' + center + '</div></div>';
+  }
+  function renderWater() {
+    var n = S.water.n, g = S.waterGoal;
+    $('waterTile').innerHTML = '<p class="label">' + ico('drop', ' style="color:var(--blue)"') + 'Water</p>' +
+      ring(n / g, 'var(--blue)', '<b>' + n + '</b><small>of ' + g + ' glasses</small>', n >= g) +
+      '<div class="water-btns"><button class="minus" id="wMinus" aria-label="Remove a glass">−</button><button class="plus" id="wPlus">+ Glass</button></div>';
+    $('wPlus').onclick = function () {
+      S.water.n++; save(); renderWater(); renderBrief(); buzz(12);
+      if (S.water.n === S.waterGoal) toast('Water goal reached!');
+    };
+    $('wMinus').onclick = function () { if (S.water.n > 0) { S.water.n--; save(); renderWater(); renderBrief(); } };
+  }
+  function renderYear() {
+    var now = new Date(), y = now.getFullYear();
+    var a = new Date(y, 0, 1), b = new Date(y + 1, 0, 1);
+    var f = (now - a) / (b - a), left = daysBetween(now, b) - 1;
+    var wk = Math.ceil((daysBetween(a, now) + a.getDay() + 1) / 7);
+    $('yearTile').innerHTML = '<p class="label">' + ico('star', ' style="color:var(--gold)"') + y + '</p>' +
+      ring(f, 'var(--gold)', '<b>' + Math.floor(f * 100) + '%</b><small>of the year</small>') +
+      '<p class="ring-cap">' + plural(left, 'day') + ' left · week ' + wk + '</p>';
+  }
+
+  // ---------- habits ----------
+  var HCOLORS = ['var(--accent)', 'var(--green)', 'var(--plum)'];
+  function weekDays() {
+    var t = startOfDay(new Date()), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+    var out = []; for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); out.push(d); }
+    return out;
+  }
+  function habitStreak(h) {
+    var d = startOfDay(new Date()), n = 0;
+    if (!h.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (h.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function renderHabits() {
+    var wd = weekDays(), letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    var doneToday = S.habits.filter(function (h) { return h.days[TODAY]; }).length;
+    $('habitsTile').innerHTML = '<p class="label">Habits this week <span class="pill">' + doneToday + ' of 3 today</span></p>' +
+      S.habits.map(function (h, hi) {
+        var s = habitStreak(h);
+        return '<div class="habit" style="--hc:' + HCOLORS[hi] + '"><span class="habit-name">' + esc(h.name) + '</span><span class="habit-streak">' + (s ? s + '-day streak' : '') + '</span>' +
+          '<div class="dots">' + wd.map(function (d, i) {
+            var k = dayKey(d), fut = k > TODAY;
+            return '<button class="dot' + (h.days[k] ? ' on' : '') + (k === TODAY ? ' today' : '') + '" data-h="' + hi + '" data-k="' + k + '"' + (fut ? ' disabled' : '') + ' aria-label="' + esc(h.name) + ' ' + d.toLocaleDateString([], { weekday: 'long' }) + '">' + letters[i] + '</button>';
+          }).join('') + '</div></div>';
+      }).join('');
+  }
+  $('habitsTile').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.dot'); if (!b || b.disabled) return;
+    var h = S.habits[+b.dataset.h], k = b.dataset.k;
+    if (h.days[k]) delete h.days[k]; else { h.days[k] = 1; buzz(12); }
+    save(); renderHabits();
+  });
+
+  // ---------- link tiles ----------
+  function renderQuilt() {
+    var q = quiltState();
+    var cols = ['#a63a2f', '#d9a441', '#22304f', '#7d9467', '#c9776b', '#4c7c78', '#ead28c', '#6e3b57', '#8fb1c9'];
+    var patches = cols.map(function (c, i) { return '<i style="background:' + c + ';opacity:' + (q.before ? (i % 2 ? .35 : .55) : 1) + '"></i>'; }).join('');
+    var big, sub;
+    if (q.before) { big = q.startsIn + '<small>days</small>'; sub = 'until your No-Spend Quilt begins'; }
+    else if (q.after) { big = q.count + '<small>patches</small>'; sub = money(q.saved) + ' saved in ' + 2027; }
+    else { big = q.streak + '<small>day streak</small>'; sub = q.count + ' patches · ' + money(q.saved) + ' saved'; }
+    $('quiltTile').innerHTML = '<span class="go">' + ico('arrow') + '</span><p class="label">Quilt</p><div class="patchwork">' + patches + '</div>' +
+      '<div class="mini-big">' + big + '</div><p class="mini-sub">' + sub + '</p>';
+  }
+  function renderChores() {
+    var d = readJSON('kids-chore-chart-v2'), kids = d && Array.isArray(d.kids) ? d.kids : null;
+    var body;
+    if (kids && kids.length) {
+      body = '<div class="kids">' + kids.map(function (k) {
+        var owed = (k.earned || []).reduce(function (a, e) { return a + (+e.price || 0); }, 0);
+        return '<div class="kid-row"><span>' + esc(k.name) + '</span><b>' + money(owed) + '</b></div>';
+      }).join('') + '</div><p class="mini-sub">earned this week</p>';
+    } else {
+      body = '<div class="mini-big" style="font-size:2rem">Chores</div><p class="mini-sub">Millie &amp; Whitaker’s chart and piggy bank</p>';
+    }
+    $('choreTile').innerHTML = '<span class="go">' + ico('arrow') + '</span><p class="label">Piggy bank</p>' + body;
+  }
+  function renderCountdown() {
+    var c = countdown(), dd = c.days;
+    $('countTile').innerHTML = '<p class="label">' + ico('gift', ' style="color:var(--plum)"') + 'Countdown</p>' +
+      '<div class="mini-big">' + (dd < 0 ? '—' : dd === 0 ? 'Today!' : dd + '<small>' + (dd === 1 ? 'day' : 'days') + '</small>') + '</div>' +
+      '<p class="mini-sub">' + (dd < 0 ? esc(c.name) + ' has passed. Set a new one in settings.' : 'until ' + esc(c.name) + ' · ' + c.date.toLocaleDateString([], { month: 'short', day: 'numeric' })) + '</p>';
+  }
+
+  // ---------- breathe ----------
+  var bTimer = null;
+  function startBreathe() {
+    var ov = $('breathe'), orb = $('bigOrb'), word = $('breatheWord'), leftEl = $('breatheLeft');
+    ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false');
+    var cycle = 0, total = 6;
+    word.textContent = 'Get comfy'; leftEl.textContent = ''; orb.className = 'big-orb';
+    function step() {
+      if (cycle >= total) { word.textContent = 'Nicely done'; leftEl.textContent = 'Carry that calm with you'; orb.className = 'big-orb'; bTimer = setTimeout(stopBreathe, 3500); return; }
+      cycle++;
+      leftEl.textContent = 'Breath ' + cycle + ' of ' + total;
+      word.textContent = 'Breathe in'; orb.className = 'big-orb in'; buzz(20);
+      bTimer = setTimeout(function () {
+        word.textContent = 'Breathe out'; orb.className = 'big-orb out';
+        bTimer = setTimeout(step, 6000);
+      }, 4000);
+    }
+    bTimer = setTimeout(step, 1200);
+  }
+  function stopBreathe() { clearTimeout(bTimer); $('breathe').classList.remove('open'); $('breathe').setAttribute('aria-hidden', 'true'); }
+  $('breatheTile').onclick = startBreathe;
+  $('breatheClose').onclick = stopBreathe;
+
+  // ---------- settings ----------
+  function segInit(el, val, onPick) {
+    Array.prototype.forEach.call(el.children, function (b) { b.classList.toggle('on', b.dataset.v === val); });
+    el.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; onPick(b.dataset.v); segInit(el, b.dataset.v, onPick); };
+  }
+  function openSheet() {
+    $('setName').value = S.name;
+    segInit($('setTheme'), S.theme, function (v) { S.theme = v; applyTheme(); save(); });
+    segInit($('setUnit'), S.unit, function (v) { S.unit = v; save(); renderAll(); });
+    $('locNow').innerHTML = ico('pin') + (S.loc ? esc(S.loc.name) : 'Not set');
+    var c = countdown();
+    $('setCountName').value = S.countdown ? S.countdown.name : '';
+    $('setCountName').placeholder = c.name;
+    $('setCountDate').value = S.countdown ? S.countdown.date : '';
+    $('setWater').value = S.waterGoal;
+    for (var i = 0; i < 3; i++) $('setH' + i).value = S.habits[i].name;
+    $('sheet').classList.add('open');
+  }
+  function closeSheet() { $('sheet').classList.remove('open'); }
+  $('settingsBtn').onclick = openSheet;
+  $('sheetDone').onclick = closeSheet;
+  $('sheet').addEventListener('click', function (ev) { if (ev.target === this) closeSheet(); });
+  $('setName').addEventListener('input', function () { S.name = this.value.trim(); save(); renderClock(); });
+  function saveCountdown() {
+    var n = $('setCountName').value.trim(), d = $('setCountDate').value;
+    S.countdown = d ? { name: n || 'The big day', date: d } : null;
+    save(); renderCountdown(); renderBrief();
+  }
+  $('setCountName').addEventListener('input', saveCountdown);
+  $('setCountDate').addEventListener('change', saveCountdown);
+  $('setWater').addEventListener('input', function () { var v = Math.max(1, Math.min(20, parseInt(this.value, 10) || 8)); S.waterGoal = v; save(); renderWater(); renderBrief(); });
+  [0, 1, 2].forEach(function (i) {
+    $('setH' + i).addEventListener('input', function () { S.habits[i].name = this.value.trim() || 'Habit ' + (i + 1); save(); renderHabits(); });
+  });
+  $('useLoc').onclick = locate;
+  wireCitySearch($('setCity'), $('setResults'));
+
+  // ---------- run ----------
+  function renderAll() {
+    renderClock(); paintBackground(); renderWeather(); renderHeadline(); renderBrief();
+    renderTasks(); renderWater(); renderYear(); renderHabits(); renderQuilt(); renderChores(); renderCountdown();
+  }
+  $('focus').value = S.focus.text || '';
+  $('notes').value = S.notes || '';
+  renderAll();
+  fetchWeather(false);
+
+  var lastMin = new Date().getMinutes();
+  setInterval(function () {
+    var d = new Date();
+    if (d.getMinutes() === lastMin) return;
+    lastMin = d.getMinutes();
+    if (dayKey(d) !== TODAY) { TODAY = dayKey(d); rollover(); $('focus').value = ''; renderAll(); return; }
+    renderClock();
+    if (lastMin % 5 === 0) { paintBackground(); renderWeather(); renderBrief(); }
+    fetchWeather(false);
+  }, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    if (dayKey(new Date()) !== TODAY) { TODAY = dayKey(new Date()); rollover(); $('focus').value = ''; }
+    renderAll(); fetchWeather(false);
+  });
+  // other pages (quilt, chores) can change while this is open in another tab
+  window.addEventListener('storage', function (e) { if (e.key !== KEY) { renderQuilt(); renderChores(); renderBrief(); } });
+})();
+</script>
+</body>
+</html>
