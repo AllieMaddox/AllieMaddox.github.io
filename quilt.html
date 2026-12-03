@@ -163,12 +163,17 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; }
   }
+
+  .home-menu-nav { margin: 0 0 16px; text-align: left; }
+  .home-menu-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid currentColor; border-radius: 8px; color: var(--ink, #3b2a20); background: var(--card, #fffaf0); font: 600 16px/1.4 system-ui, sans-serif; text-decoration: none; }
+  .home-menu-button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 </style>
 </head>
 <body>
 <div id="banner" class="banner hidden"><span id="bannerMsg"></span><button id="bannerBtn" class="hidden"></button></div>
 
 <div class="wrap">
+  <nav class="home-menu-nav" aria-label="Main menu"><a class="home-menu-button" href="https://alliemaddox.github.io/">Home</a></nav>
   <header>
     <p class="eyebrow" id="yearEyebrow">My 2027 resolution</p>
     <h1>The No-Spend <em>Quilt</em></h1>
