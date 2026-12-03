@@ -189,10 +189,15 @@
   .banner.warn { background: #b45309; }
   .banner button { background: var(--yellow); color: var(--ink); border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; cursor: pointer; }
   .hidden { display: none; }
+
+  .home-menu-nav { margin: 0 0 16px; text-align: left; }
+  .home-menu-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid currentColor; border-radius: 8px; color: var(--ink, #3b2a20); background: var(--card, #fffaf0); font: 600 16px/1.4 system-ui, sans-serif; text-decoration: none; }
+  .home-menu-button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="home-menu-nav" aria-label="Main menu"><a class="home-menu-button" href="https://alliemaddox.github.io/">Home</a></nav>
   <header>
     <h1><span id="kidName">Millie</span>'s <span class="accent">Chore Chart</span></h1>
     <p class="sub">Tap a chore to see what to do, then watch your bank grow!</p>
