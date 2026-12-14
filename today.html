@@ -418,13 +418,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     <a class="tile link-tile" href="quilt.html" id="quiltTile" style="animation-delay:.36s"></a>
     <a class="tile link-tile" href="millie.html" id="choreTile" style="animation-delay:.38s"></a>
 
-    <section class="tile mini" id="countTile" style="animation-delay:.42s"></section>
-    <button class="tile mini breathe-tile" id="breatheTile" style="animation-delay:.44s">
-      <p class="label">Calm minute</p>
-      <span class="breathe-orb"></span>
-      <b>Breathe with me</b>
-      <p class="mini-sub">One minute, six slow breaths</p>
-    </button>
+    <section class="tile mini span2" id="countTile" style="animation-delay:.42s"></section>
 
     <section class="tile span2 notes" style="animation-delay:.48s">
       <p class="label">Notes <span class="pill saved" id="saved">Saved</span></p>
@@ -453,11 +447,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   </div>
 </div>
 
-<div class="breathe" id="breathe" aria-hidden="true">
-  <button class="close" id="breatheClose">Close</button>
-  <div class="big-orb" id="bigOrb"></div>
-  <div><p id="breatheWord">Get comfy</p><small id="breatheLeft"></small></div>
-</div>
 
 <div class="toast" id="toast"></div>
 
@@ -945,29 +934,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
       '<div class="mini-big">' + (dd < 0 ? '—' : dd === 0 ? 'Today!' : dd + '<small>' + (dd === 1 ? 'day' : 'days') + '</small>') + '</div>' +
       '<p class="mini-sub">' + (dd < 0 ? esc(c.name) + ' has passed. Set a new one in settings.' : 'until ' + esc(c.name) + ' · ' + c.date.toLocaleDateString([], { month: 'short', day: 'numeric' })) + '</p>';
   }
-
-  // ---------- breathe ----------
-  var bTimer = null;
-  function startBreathe() {
-    var ov = $('breathe'), orb = $('bigOrb'), word = $('breatheWord'), leftEl = $('breatheLeft');
-    ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false');
-    var cycle = 0, total = 6;
-    word.textContent = 'Get comfy'; leftEl.textContent = ''; orb.className = 'big-orb';
-    function step() {
-      if (cycle >= total) { word.textContent = 'Nicely done'; leftEl.textContent = 'Carry that calm with you'; orb.className = 'big-orb'; bTimer = setTimeout(stopBreathe, 3500); return; }
-      cycle++;
-      leftEl.textContent = 'Breath ' + cycle + ' of ' + total;
-      word.textContent = 'Breathe in'; orb.className = 'big-orb in'; buzz(20);
-      bTimer = setTimeout(function () {
-        word.textContent = 'Breathe out'; orb.className = 'big-orb out';
-        bTimer = setTimeout(step, 6000);
-      }, 4000);
-    }
-    bTimer = setTimeout(step, 1200);
-  }
-  function stopBreathe() { clearTimeout(bTimer); $('breathe').classList.remove('open'); $('breathe').setAttribute('aria-hidden', 'true'); }
-  $('breatheTile').onclick = startBreathe;
-  $('breatheClose').onclick = stopBreathe;
 
   // ---------- settings ----------
   function segInit(el, val, onPick) {
