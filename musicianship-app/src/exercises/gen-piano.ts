@@ -254,8 +254,12 @@ const STEPS_AT_PIANO = [
   { title: 'All four parts, line by line', text: 'Play all four parts one line at a time, slowly. Repeat any line with a slip twice, then move on.' },
   { title: 'Read ahead', text: 'Play all four parts straight through at a slow, steady tempo without stopping. Keep your eyes a beat ahead; drop the alto or tenor rather than stop.' },
   { title: 'Accompany', text: 'Play it as you would for singing: an introduction (the last line), then two stanzas at a singable tempo with a short breath between them. Sing the melody while you play if you can.' },
-  { title: 'Weekly challenge', text: 'Play one full stanza straight through at a steady singing tempo, all four parts, without stopping. Rate it honestly — this is your weekly hymn challenge result.' },
+  { title: 'Weekly challenge', text: `Open your hymnal to a hymn you have never played — not this week's. Take one minute to scan it (key, meter, cadences, tricky spots), then play one stanza, all four parts, straight through at a steady singing tempo without stopping. No practice run first. Rate it honestly — this is your weekly challenge result.` },
+  { title: 'Sight-read an unfamiliar hymn', text: `You have marked this week's step as mastered, so read new music instead. Open your hymnal to a hymn you have never played (keep a bookmark and work through it in order). Scan it for one minute, play one stanza straight through at a steady tempo, then play it once more after fixing the spot that stopped you.` },
 ];
+
+/** Steps that are read at sight: the weekly challenge and the unfamiliar-hymn replacement for a mastered step. */
+export const UNFAMILIAR_STEPS = [6, 7];
 
 const STEPS_AWAY = [
   'Name the key, time signature and poetic meter, and find the cadence at the end of each line.',
@@ -271,21 +275,25 @@ export const HYMN_STEP_TITLES = STEPS_AT_PIANO.map((s) => s.title);
 
 export function genHymnPractice(level: number, params: ExerciseParams, rng: Rng): ExerciseItem {
   const hymn = (params.hymn && hymnById(params.hymn)) || rng.pick(WEEKLY_HYMNS.filter((h) => h.tier <= Math.ceil(clamp(level, 1, 5) / 2)));
-  const step = params.step !== undefined ? clamp(params.step, 0, 6) : rng.int(0, 6);
   const away = params.variant === 'away';
-  const isChallenge = step === 6 && !away;
+  const step = params.step !== undefined ? clamp(params.step, 0, away ? 6 : 7) : rng.int(0, 6);
+  const unfamiliar = !away && UNFAMILIAR_STEPS.includes(step);
+  const own = params.ownHymn?.trim();
+  const name = own ? `${own} (from your hymnal)` : hymnTitle(hymn);
   return {
     id: itemId('hymnwk', rng), type: 'hymn-practice', level,
-    prompt: away ? `Away from the piano · ${hymnTitle(hymn)}` : `${STEPS_AT_PIANO[step].title} · ${hymnTitle(hymn)}`,
+    prompt: away ? `Away from the piano · ${name}` : unfamiliar ? `${STEPS_AT_PIANO[step].title} · a hymn you have never played` : `${STEPS_AT_PIANO[step].title} · ${name}`,
     detail: away
-      ? `Open it in your hymnal (or a public-domain score from ${HYMN_SOURCES}). ${STEPS_AWAY[step]}`
+      ? `Open it in your hymnal${own ? '' : ` (or a public-domain score from ${HYMN_SOURCES})`}. ${STEPS_AWAY[step]}`
       : STEPS_AT_PIANO[step].text,
-    input: selfInput(isChallenge ? PLAY_RUBRIC : [
+    input: selfInput(unfamiliar ? PLAY_RUBRIC : [
       { id: 'clean', label: 'Done — it felt secure' },
       { id: 'slips', label: 'Done, but it needs more work' },
       { id: 'stopped', label: 'Could not finish this step' },
     ]),
-    explanation: `${hymn.meter}. Tackle the hardest line first next time, and keep a steady beat even when slow — hymn playing is about leading the singing, not perfection.`,
+    explanation: unfamiliar
+      ? 'A first reading is meant to be imperfect; what counts is keeping the beat and the harmony going. Drop the alto or tenor rather than stop, and note in the observations what stopped you.'
+      : `${own ? '' : `${hymn.meter}. `}Tackle the hardest line first next time, and keep a steady beat even when slow — hymn playing is about leading the singing, not perfection.`,
     timed: false, needsAudio: false, needsSinging: false,
   };
 }
@@ -296,7 +304,7 @@ export function genHymnSight(level: number, params: ExerciseParams, rng: Rng): E
   return {
     id: itemId('hymnsight', rng), type: 'hymn-sight', level,
     prompt: `Unfamiliar hymn · ${hymnTitle(hymn)}`,
-    detail: `Find it in your hymnal (or ${HYMN_SOURCES}) only once you are at the piano. Take one minute to scan it — key, meter, cadences, tricky spots — then play one stanza, all four parts, straight through at a steady tempo. No practice run first.`,
+    detail: `Find it in your hymnal (or ${HYMN_SOURCES}) only once you are at the piano. If you already know it, choose any hymn in your hymnal you have never played instead. Take one minute to scan it — key, meter, cadences, tricky spots — then play one stanza, all four parts, straight through at a steady tempo. No practice run first.`,
     input: selfInput(PLAY_RUBRIC),
     explanation: `${hymn.meter}. A first reading is meant to be imperfect; what counts is keeping the beat and the harmony going. Note which spots stopped you in the observations — they become next month's practice.`,
     timed: false, needsAudio: false, needsSinging: false,

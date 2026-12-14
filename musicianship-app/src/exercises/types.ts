@@ -166,8 +166,10 @@ export interface ExerciseParams {
   singPart?: 'upper' | 'lower';
   /** hymn id (content/hymns.json) */
   hymn?: string;
-  /** weekly hymn practice step, 0–6 */
+  /** weekly hymn practice step: 0–6, or 7 = sight-read an unfamiliar hymn */
   step?: number;
+  /** a hymn from the learner's own hymnal, used in place of the suggested one */
+  ownHymn?: string;
 }
 
 export interface ExerciseConfig {

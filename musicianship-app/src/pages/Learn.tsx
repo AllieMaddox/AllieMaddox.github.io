@@ -4,6 +4,7 @@ import { useStore } from '../state/store';
 import { SKILLS, TRACKS, TRACK_IDS, UNITS, getSkill, SKILL_BY_ID } from '../engine/curriculum';
 import { analyseStage, emptyMastery, prerequisiteSatisfied, recentAccuracy } from '../engine/mastery';
 import { CATEGORY_LABEL } from '../engine/placement';
+import { ManualPlacement } from './Placement';
 import { STAGES, type TrackId } from '../db/schema';
 import { Badge, Button, Card, cx, LinkButton, PageHeader, pct, SectionTitle, StageBadge, StageMeter, TrackDot, Field, Input, TextArea, Select, Notice } from '../components/ui';
 import { formatShort } from '../lib/dates';
@@ -72,10 +73,11 @@ export function LearnPage() {
 export function SkillPage() {
   const { id = '' } = useParams();
   const skill = SKILL_BY_ID[id];
-  const { data, masteryMap, today } = useStore();
+  const { data, masteryMap, today, recordAttempt, setPlacements, refreshLesson } = useStore();
   const nav = useNavigate();
   const [running, setRunning] = useState<number | null>(null);
   const [manual, setManual] = useState(false);
+  const [placing, setPlacing] = useState(false);
   if (!skill) return <PageHeader title="Skill not found" />;
   const m = masteryMap[id] ?? emptyMastery(skill);
   const t = data.settings.thresholds;
@@ -112,7 +114,15 @@ export function SkillPage() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Button onClick={() => setRunning(attempts.length)}>Practise now (level {level})</Button>
           <Button variant="secondary" onClick={() => setManual((x) => !x)}>Enter an outside result</Button>
+          <Button variant="ghost" onClick={() => setPlacing((x) => !x)}>Set placement</Button>
         </div>
+        {placing && <ManualPlacement skillId={id} onDone={async (lvl, cat) => {
+          // Same record as entering an outside result during placement: external, never an app measurement.
+          await recordAttempt({ exerciseId: `placement-${Date.now()}`, skillIds: [id], type: 'manual', accuracy: cat === 'skip' ? 0.95 : cat === 'review' ? 0.85 : 0.6, correct: 0, total: 0, difficulty: lvl, attempts: 1, corrections: 0, scoringSource: 'external', context: 'placement', unfamiliar: false, assisted: false, applied: false, placementLevel: lvl, placedOut: cat === 'skip', observations: 'Existing placement result entered by the learner' });
+          await setPlacements([{ skillId: id, level: lvl, category: cat }]);
+          if (!data.sessions.some((x) => x.date === today)) await refreshLesson(today);
+          setPlacing(false);
+        }} />}
       </Card>
       {manual && <ManualResult skillId={id} level={level} onDone={() => setManual(false)} />}
       <Card>
