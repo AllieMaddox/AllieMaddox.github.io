@@ -4,8 +4,9 @@ A mobile-first, offline-capable progressive web app for a one-year musicianship 
 (1 January 2027 – 31 December 2027). It runs entirely in the browser, stores everything on the
 device, and is hosted for free on GitHub Pages at `/musicianship/`.
 
-- **Five tracks practised side by side:** A Musical literacy · B Rhythm · C Aural skills ·
-  D Theory & harmony · E Audiation & sight-singing.
+- **Primary goal: reading and playing four-part hymns at the piano, straight from a hymnal.**
+  Track F (Keyboard & hymn playing) leads every day; the other tracks support it:
+  A Musical literacy · B Rhythm · C Aural skills · D Theory & harmony · E Audiation & sight-singing.
 - **Adaptive:** placement per skill, a deterministic mastery engine, and a daily lesson generated
   from the curriculum and your results — not from the calendar.
 - **Private:** no server, no account, no analytics. Journal, results and recording references
@@ -18,11 +19,18 @@ device, and is hosted for free on GitHub Pages at `/musicianship/`.
 | Where | What it does |
 |---|---|
 | **Today** | Challenge day (by calendar date), placement prompt, practice mode (Studio ~30 min, Travel ~15, Minimum ~5, Silent), the day's focus with explanation and success criteria, the assignment list (each with *why it was chosen*), finish-session, documentation prompt and reel idea, the week at a glance. |
-| **Learn** | All 62 skills by track and unit with stage and level; each skill page explains what is still needed for the next stage, shows history and milestones, lets you practise it now or enter an outside result. **Practice Lab** runs any of the 35 exercise types with your own settings. |
+| **Learn** | All 69 skills by track and unit with stage and level; each skill page explains what is still needed for the next stage, shows history and milestones, lets you practise it now or enter an outside result. **Practice Lab** runs any of the 42 exercise types with your own settings. |
 | **Progress** | Overview (competencies per track, strengths, needs attention, breakthroughs, upcoming assessments), 365-day calendar with day detail, charts (accuracy per track: measured results filled, self-assessed hollow; minutes per day; monthly trends; benchmark history), assessments. |
 | **Journal** | Searchable entries (learned, challenged, breakthroughs, confidence, observations, recording references, tags), weekly/monthly summaries built only from recorded data, and a separate **VoiceNerd product feedback** log that keeps “product issue” apart from “my learning”. |
 | **Content** | Reel planner (hook, talking points, footage, script, caption, CTA, assets, status, metrics), a publishing schedule (default 3 reels/week), idea bank, and a share summary that contains only the items you tick. |
 | **Settings** (gear icon) | Vocal range, default mode, do- or la-based minor, solfège labels, theme, reduced motion, larger notation, tap-latency calibration, VoiceNerd link, mastery thresholds, publishing rhythm, backups (JSON), CSV exports, restore, storage protection, erase. |
+
+**Hymn of the week:** each week (52 public-domain hymns, easiest first, listed in
+`src/content/hymns.json`) you learn one hymn from your own hymnal in seven daily steps — survey,
+soprano + bass, each hand complete, all parts line by line, read ahead, accompany, and on day 7 the
+**weekly hymn challenge** (one stanza straight through, self-rated). Travel mode studies the same
+hymn away from the keyboard. Free public-domain scores: hymnary.org, the Open Hymnal Project, CPDL,
+IMSLP. Harmonisations and keys differ between hymnals; tiers are approximate.
 
 **Before 1 January:** take the placement (about 30–45 minutes, resumable), then the baseline
 benchmark (Progress → Assessments), set your vocal range, and calibrate tapping with the
@@ -115,6 +123,12 @@ Stages: Unassessed → Introduced → Developing → **Accurate** → **Fluent**
 
 ### Lesson engine
 
+Studio (30 min): piano skill 10, hymn of the week 6, ear 5 (sight-singing/audiation every third
+day), notation/theory 4, rhythm 3, documentation 2. Travel (15): hymn study away from the piano,
+ear, notation, rhythm, audiation, documentation. Silent (12): piano on a digital piano with
+headphones (or silent fingering), hymn step, ear, notation, rhythm. Minimum (5): the priority skill
+(usually piano) and today's hymn step.
+
 Each day it ranks every unlocked skill (prerequisites satisfied) by due reviews, weakness, recency
 and curriculum order, picks the best skill per track (at most one or two *new* skills a day), adds
 due reviews, and lays out each mode's time budget. In Studio mode the weakest measured track
@@ -134,12 +148,23 @@ marks its unassessed prerequisites as skipped. Skipped skills start at *Accurate
 by an early review rather than counted as mastered. Results from outside the app can be entered and
 are labelled as external.
 
+### Piano assessment is manual
+
+Piano work is never scored by the app (no MIDI, no microphone). Each piano item shows the music and
+what to do; you play, may listen to the passage afterwards to check, and rate yourself on a short
+rubric. These results are labelled self-assessed. Four-part passages come from a generator that
+enforces common-practice part-writing (ranges, spacing, complete chords, no doubled leading tone,
+no parallel fifths/octaves, resolved leading tones and sevenths, authentic cadence at the end).
+
 ### Assessments
 
 Weekly check-ins (Sundays from day 7: recent skills + retention checks), monthly (month end),
 quarterly (31 Mar, 30 Jun, 30 Sep) and the final (31 Dec). Monthly and larger ones include the fixed
 **benchmark battery** — the same types and levels all year, fresh items each time — so results are
-comparable with the baseline. No per-item feedback is shown during an assessment.
+comparable with the baseline; it includes a four-part hymn-reading benchmark at a fixed level.
+Monthly and larger assessments also include a freshly generated hymn passage at your current level
+and an **unfamiliar hymn**: a different public-domain hymn each month, never one of the weekly
+hymns, gradually harder through the year, read once at sight from your hymnal. No per-item feedback is shown during an assessment.
 Confidence and independence are recorded as self-reports.
 
 ### Measured vs self-reported
@@ -173,7 +198,7 @@ difficulty settings in `src/content/voicenerd.json` should be checked against th
 
 ## Status: what's complete and what isn't
 
-**Working:** all pages and flows above; 35 exercise types with musically validated generators
+**Working:** all pages and flows above; 42 exercise types with musically validated generators
 (tests check every generator at every level for valid answers and correct measure durations);
 placement; mastery; lesson generation for all 365 days; four practice modes; sight-singing
 workflow (inspect → starting pitch → silent prep → perform → rate first attempt → verify against
@@ -198,7 +223,12 @@ backups, CSV, restore with validation and migration; offline PWA; light/dark the
    code-split later.
 7. **VoiceNerd integration is manual** (see above).
 8. Only one learner/device. Moving to a new phone means export → import.
-9. `npm audit` reports 4 moderate issues in build-time dependencies of the PWA plugin
+9. **Four-part notation shares one stem per staff** (soprano + alto, tenor + bass as chords) rather
+   than the separate up/down stems of a printed hymnal; generated passages are homophonic, chord-per-beat
+   hymn style without passing tones, suspensions or secondary dominants.
+10. **Hymn practice uses your own hymnal.** The app names the hymn (tune, text, meter); it does not
+   contain or display hymn scores.
+11. `npm audit` reports 4 moderate issues in build-time dependencies of the PWA plugin
    (Workbox/minimatch). They are not shipped to the browser (`npm audit --omit=dev` is clean).
 
 ## Repository hygiene

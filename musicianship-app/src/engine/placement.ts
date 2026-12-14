@@ -10,7 +10,7 @@ import type { ExerciseParams, ExerciseType } from '../exercises/types';
 export interface PlacementSectionDef {
   skillId: string;
   label: string;
-  group: 'Written' | 'Aural' | 'Practical';
+  group: 'Piano' | 'Written' | 'Aural' | 'Practical';
   type: ExerciseType;
   params?: ExerciseParams;
   startLevel: number;
@@ -21,6 +21,11 @@ export interface PlacementSectionDef {
 }
 
 export const PLACEMENT_SECTIONS: PlacementSectionDef[] = [
+  { skillId: 'F.geography', label: 'Keyboard geography', group: 'Piano', type: 'keyboard-geography', startLevel: 2, block: 2, selfRated: true },
+  { skillId: 'F.fingering', label: 'Scale fingering', group: 'Piano', type: 'piano-scale', startLevel: 2, block: 1, selfRated: true },
+  { skillId: 'F.inversions', label: 'Chord inversions at the keyboard', group: 'Piano', type: 'piano-chords', startLevel: 2, block: 2, selfRated: true },
+  { skillId: 'F.independence', label: 'Melody and bass, hands together', group: 'Piano', type: 'hand-independence', startLevel: 2, block: 1, selfRated: true },
+  { skillId: 'F.fourpart', label: 'Four-part hymn reading', group: 'Piano', type: 'hymn-reading', startLevel: 2, block: 1, selfRated: true },
   { skillId: 'A.ledger', label: 'Note reading (both clefs, ledger lines)', group: 'Written', type: 'note-id', params: { clef: 'mixed' }, startLevel: 3, block: 4 },
   { skillId: 'A.treble', label: 'Treble clef notes', group: 'Written', type: 'note-id', params: { clef: 'treble' }, startLevel: 2, block: 4 },
   { skillId: 'A.bass', label: 'Bass clef notes', group: 'Written', type: 'note-id', params: { clef: 'bass' }, startLevel: 2, block: 4 },
@@ -126,17 +131,18 @@ export const CATEGORY_LABEL: Record<PlacementCategory, string> = {
 };
 
 /** Recommended Studio-mode minutes per block from the placement profile (sums to 28 + 2 doc). */
-export function recommendedAllocation(categories: Record<string, PlacementCategory>): Record<'ear' | 'notation' | 'rhythm' | 'sight', number> {
+export function recommendedAllocation(categories: Record<string, PlacementCategory>): Record<'piano' | 'ear' | 'notation' | 'rhythm', number> {
   const weight: Record<PlacementCategory, number> = { intensive: 3, foundational: 2, review: 1, skip: 0.3, unassessed: 1.5 };
-  const trackOf: Record<string, 'ear' | 'notation' | 'rhythm' | 'sight'> = { A: 'notation', D: 'notation', B: 'rhythm', C: 'ear', E: 'sight' };
-  const sums = { ear: 0, notation: 0, rhythm: 0, sight: 0 };
-  const counts = { ear: 0, notation: 0, rhythm: 0, sight: 0 };
+  const trackOf: Record<string, 'piano' | 'ear' | 'notation' | 'rhythm'> = { F: 'piano', A: 'notation', D: 'notation', B: 'rhythm', C: 'ear', E: 'ear' };
+  const sums = { piano: 0, ear: 0, notation: 0, rhythm: 0 };
+  const counts = { piano: 0, ear: 0, notation: 0, rhythm: 0 };
   for (const [id, cat] of Object.entries(categories)) {
     const b = trackOf[getSkill(id).track];
     sums[b] += weight[cat];
     counts[b]++;
   }
-  const base = { ear: 8, notation: 5, rhythm: 5, sight: 10 };
+  // Matches the Studio plan: piano 10 + weekly hymn 6, ear 5, notation 4, rhythm 3.
+  const base = { piano: 16, ear: 5, notation: 4, rhythm: 3 };
   const need = Object.fromEntries((Object.keys(base) as (keyof typeof base)[]).map((k) => [k, counts[k] ? sums[k] / counts[k] : 1.5])) as Record<keyof typeof base, number>;
   const raw = Object.fromEntries((Object.keys(base) as (keyof typeof base)[]).map((k) => [k, base[k] * (0.6 + 0.4 * need[k] / 1.5)])) as Record<keyof typeof base, number>;
   const total = Object.values(raw).reduce((s, x) => s + x, 0);

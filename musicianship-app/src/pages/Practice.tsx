@@ -106,7 +106,8 @@ function LearnFirst({ assignment, onStart }: { assignment: Assignment; onStart: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [assignment.id]);
   const answer = example ? exampleAnswer(example) : null;
-  const performance = example?.input.kind === 'performance';
+  // Performances and self-rated piano work have no answer key: show how to approach them instead.
+  const performance = example?.input.kind === 'performance' || example?.input.kind === 'self';
   return (
     <div className="space-y-4">
       <PageHeader eyebrow="Learn first" title={skill.name} subtitle={skill.description} />
@@ -138,7 +139,8 @@ function ExercisePlay({ assignment, runNo, date, onRecorded, getSession, onExit 
   const ex = assignment.exercise!;
   const stage = data.mastery.find((m) => m.skillId === assignment.skillId)?.stage ?? 0;
   const inProgress = typeof localStorage !== 'undefined' && !!localStorage.getItem(`mp-run:${assignment.id}#${runNo}`);
-  const [learning, setLearning] = useState(stage <= 2 && !!assignment.skillId && !inProgress);
+  // The weekly hymn block repeats daily, so its introduction is shown only the first time.
+  const [learning, setLearning] = useState((assignment.block === 'hymn' ? stage === 0 : stage <= 2) && !!assignment.skillId && !inProgress);
   const items = useMemo(() => generateSet({ type: ex.type, level: ex.level, params: withProfile(ex.params, data.profile) }, ex.count, `${assignment.id}#${runNo}`),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [assignment.id, runNo]);

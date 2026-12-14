@@ -10,13 +10,13 @@ export const SCHEMA_VERSION = 1;
 export type PracticeMode = 'studio' | 'travel' | 'minimum' | 'silent';
 export const PRACTICE_MODES: PracticeMode[] = ['studio', 'travel', 'minimum', 'silent'];
 export const MODE_INFO: Record<PracticeMode, { label: string; minutes: number; blurb: string }> = {
-  studio: { label: 'Studio', minutes: 30, blurb: 'Full session across all five tracks.' },
-  travel: { label: 'Travel', minutes: 15, blurb: 'No piano needed. Phone + VoiceNerd.' },
-  minimum: { label: 'Minimum', minutes: 5, blurb: 'One priority skill + one quick review.' },
-  silent: { label: 'Silent', minutes: 10, blurb: 'No singing aloud. Audiation + headphones.' },
+  studio: { label: 'Studio', minutes: 30, blurb: 'At the piano: piano skill, hymn of the week, then ear, theory and rhythm.' },
+  travel: { label: 'Travel', minutes: 15, blurb: 'No piano needed. Hymn study away from the keyboard, phone + VoiceNerd.' },
+  minimum: { label: 'Minimum', minutes: 5, blurb: 'One priority skill + today’s hymn step.' },
+  silent: { label: 'Silent', minutes: 12, blurb: 'No singing aloud. Digital piano with headphones, or silent fingering.' },
 };
 
-export type TrackId = 'A' | 'B' | 'C' | 'D' | 'E';
+export type TrackId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 export interface MasteryThresholds {
   /** recent accuracy needed for "Accurate" */
@@ -187,7 +187,7 @@ export interface PracticeSession {
   notes?: string;
 }
 
-export type AssignmentBlock = 'ear' | 'notation' | 'rhythm' | 'sight' | 'review' | 'doc' | 'companion' | 'primary';
+export type AssignmentBlock = 'ear' | 'notation' | 'rhythm' | 'sight' | 'review' | 'doc' | 'companion' | 'primary' | 'piano' | 'hymn';
 
 export interface Assignment {
   id: string;
@@ -228,6 +228,8 @@ export interface AssessmentSection {
   level: number;
   count: number;
   benchmark: boolean;
+  /** generator parameters fixed when the assessment is built (e.g. which hymn) */
+  params?: import('../exercises/types').ExerciseParams;
   /** the result once done */
   result?: { accuracy: number; correct: number; total: number; medianMs?: number; attemptId: string; selfReported: boolean };
   /** staircase state (placement) */

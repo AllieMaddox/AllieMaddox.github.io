@@ -89,8 +89,30 @@ describe('lesson engine', () => {
     };
     const l = generateLesson(input(m));
     const ear = l.modes.studio.filter((a) => a.block === 'ear').reduce((s, a) => s + a.minutes, 0);
-    expect(ear).toBeGreaterThanOrEqual(8);
+    expect(ear).toBeGreaterThan(5); // base ear block is 5 minutes
     expect(l.modes.studio.reduce((s, a) => s + a.minutes, 0)).toBe(30);
+  });
+
+  it('puts piano first: the primary skill and the weekly hymn lead the plan', () => {
+    const l = generateLesson(input());
+    expect(getSkill(l.primary.skillId).track).toBe('F');
+    expect(l.modes.studio[0].block).toBe('piano');
+    expect(l.modes.studio.some((a) => a.block === 'hymn')).toBe(true);
+    const pianoMin = l.modes.studio.filter((a) => a.block === 'piano' || a.block === 'hymn').reduce((s, a) => s + a.minutes, 0);
+    expect(pianoMin).toBeGreaterThanOrEqual(15);
+    expect(l.modes.minimum.some((a) => a.block === 'hymn')).toBe(true);
+    // Travel keeps working away from a keyboard: hymn study only, no piano exercises.
+    expect(l.modes.travel.some((a) => a.block === 'piano')).toBe(false);
+    expect(l.modes.travel.find((a) => a.block === 'hymn')!.exercise!.params!.variant).toBe('away');
+  });
+
+  it('cycles one hymn a week through seven steps, ending in the weekly challenge', () => {
+    const titles = Array.from({ length: 8 }, (_, i) => generateLesson(input({}, `2027-01-0${i + 1}`)));
+    const hymn = (l: (typeof titles)[number]) => l.modes.studio.find((a) => a.block === 'hymn')!;
+    expect(new Set(titles.slice(0, 7).map((l) => hymn(l).exercise!.params!.hymn)).size).toBe(1);
+    expect(titles.slice(0, 7).map((l) => hymn(l).exercise!.params!.step)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(hymn(titles[6]).title).toMatch(/Weekly hymn challenge/);
+    expect(hymn(titles[7]).exercise!.params!.hymn).not.toBe(hymn(titles[0]).exercise!.params!.hymn);
   });
 
   it('marks assessment days', () => {

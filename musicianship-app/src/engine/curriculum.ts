@@ -32,7 +32,7 @@ export interface Unit {
 type RawSkill = Omit<Skill, 'minLevel' | 'silentOk' | 'needsAudio' | 'needsSinging'> & Partial<Pick<Skill, 'minLevel' | 'silentOk' | 'needsAudio' | 'needsSinging'>>;
 
 export const TRACKS = raw.tracks as Record<TrackId, { name: string; short: string }>;
-export const TRACK_IDS: TrackId[] = ['A', 'B', 'C', 'D', 'E'];
+export const TRACK_IDS: TrackId[] = ['A', 'B', 'C', 'D', 'E', 'F'];
 export const UNITS: Unit[] = raw.units;
 export const SKILLS: Skill[] = (raw.skills as RawSkill[]).map((s) => ({
   ...s,

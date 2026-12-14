@@ -14,7 +14,9 @@ export type ExerciseType =
   | 'pitch-discrimination' | 'interval-aural' | 'chord-aural' | 'inversion-aural' | 'scale-degree-aural'
   | 'progression-aural' | 'melodic-memory' | 'melodic-dictation' | 'error-detection'
   // Track E / practical
-  | 'sight-singing' | 'harmony-part' | 'audiation' | 'interval-production' | 'unaccompanied';
+  | 'sight-singing' | 'harmony-part' | 'audiation' | 'interval-production' | 'unaccompanied'
+  // Track F / keyboard and hymn playing (self-assessed)
+  | 'keyboard-geography' | 'piano-scale' | 'hand-independence' | 'piano-chords' | 'hymn-reading' | 'hymn-practice' | 'hymn-sight';
 
 // ---------- Notation (pure data, rendered by components/notation) ----------
 
@@ -108,7 +110,7 @@ export type ItemInput =
   | { kind: 'note-name'; answer: { letter: Letter; acc: number }; allowAccidentals: boolean }
   | { kind: 'sequence'; options: Choice[]; answer: string[]; given: number }
   | { kind: 'tap'; measures: RhythmMeasure[]; bpm: number; beatUnitTicks: number; onsets: number[]; countInBeats: number; metronome: 'on' | 'count-in'; totalTicks: number }
-  | { kind: 'self'; rubric: { id: string; label: string }[]; checkClip?: AudioClip }
+  | { kind: 'self'; rubric: { id: string; label: string }[]; checkClip?: AudioClip; checkLabel?: string; /** rating does not wait for the check clip */ checkOptional?: boolean }
   | { kind: 'performance'; workflow: 'sight-singing' | 'harmony-part' | 'audiation' | 'unaccompanied' };
 
 export interface PerformanceContent {
@@ -162,6 +164,10 @@ export interface ExerciseParams {
   accidentals?: boolean;
   minorSolfege?: 'do' | 'la';
   singPart?: 'upper' | 'lower';
+  /** hymn id (content/hymns.json) */
+  hymn?: string;
+  /** weekly hymn practice step, 0–6 */
+  step?: number;
 }
 
 export interface ExerciseConfig {

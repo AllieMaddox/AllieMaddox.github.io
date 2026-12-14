@@ -55,7 +55,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
   return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', t, className)}>{children}</span>;
 }
 
-const TRACK_BG: Record<TrackId, string> = { A: 'bg-track-a', B: 'bg-track-b', C: 'bg-track-c', D: 'bg-track-d', E: 'bg-track-e' };
+const TRACK_BG: Record<TrackId, string> = { A: 'bg-track-a', B: 'bg-track-b', C: 'bg-track-c', D: 'bg-track-d', E: 'bg-track-e', F: 'bg-track-f' };
 export function TrackDot({ track, className }: { track: TrackId; className?: string }) {
   return <span aria-hidden className={cx('inline-block size-2.5 shrink-0 rounded-full', TRACK_BG[track], className)} />;
 }

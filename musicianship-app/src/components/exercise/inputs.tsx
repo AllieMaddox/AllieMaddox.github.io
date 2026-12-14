@@ -155,16 +155,16 @@ export function SelfInput({ input, answered, onSubmit, onAssist }: InputProps<'s
     <div className="space-y-3">
       {input.checkClip && (
         <div className="flex items-center gap-2">
-          <AudioButton clip={input.checkClip} label={checked ? 'Hear the check again' : 'Sing first, then check'} onPlay={() => { setChecked(true); onAssist?.(); }} />
+          <AudioButton clip={input.checkClip} label={checked ? 'Hear the check again' : input.checkLabel ?? 'Sing first, then check'} onPlay={() => { setChecked(true); if (!input.checkOptional) onAssist?.(); }} />
         </div>
       )}
       <div className="grid gap-2">
         {input.rubric.map((r) => (
-          <button key={r.id} type="button" disabled={!!answered || (!!input.checkClip && !checked)} onClick={() => onSubmit(r.id)}
+          <button key={r.id} type="button" disabled={!!answered || (!!input.checkClip && !input.checkOptional && !checked)} onClick={() => onSubmit(r.id)}
             className={cx('min-h-12 rounded-xl border-2 px-3 text-left font-medium disabled:opacity-40', answered?.value === r.id ? 'border-accent bg-accent-soft' : 'border-line bg-surface')}>{r.label}</button>
         ))}
       </div>
-      {input.checkClip && !checked && <p className="text-xs text-muted">Rating unlocks after you have sung and listened to the check, so your rating is based on evidence.</p>}
+      {input.checkClip && !input.checkOptional && !checked && <p className="text-xs text-muted">Rating unlocks after you have sung and listened to the check, so your rating is based on evidence.</p>}
     </div>
   );
 }
