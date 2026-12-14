@@ -48,7 +48,7 @@ export function Layout() {
   const backupDue = hasData && (!lastBackup || daysBetween(lastBackup, today) >= data.settings.backupReminderDays);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col">
+    <div className="academy-shell mx-auto flex min-h-screen max-w-3xl flex-col">
       <header className="safe-top sticky top-0 z-20 border-b border-line/70 bg-bg/90 backdrop-blur">
         <div className="flex h-14 items-center justify-between px-4">
           <Link to="/" className="font-display text-[17px] tracking-tight">The Musicianship Project</Link>
