@@ -202,6 +202,7 @@ export function PerformanceFlow({ item, input, answered, onSubmit, onAssist }: I
             {wf !== 'unaccompanied' && <AudioButton clip={clips.firstNote} onPlay={() => setStartHelp('first-note')} />}
             <Button variant="secondary" onClick={() => setStartHelp('own')}>I'll find it myself</Button>
           </div>
+          <p className="text-xs text-muted">No sound from this phone, or prefer a keyboard? Play {wf === 'unaccompanied' ? 'do' : 'do or the first note'} on VoiceNerd's virtual piano instead, sing it back, then close the piano.</p>
           <Button className="w-full" onClick={next}>Continue</Button>
         </div>
       )}

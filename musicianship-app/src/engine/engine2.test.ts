@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { stairStep, initStair, categorize, PLACEMENT_SECTIONS, inferredSkips, recommendedAllocation, selfRatedToRight } from './placement';
-import { buildAssessment, benchmarkSeries, compareWithBaseline, BENCHMARK } from './assessments';
+import { buildAssessment, benchmarkSeries, compareWithBaseline, BENCHMARK, sectionParams } from './assessments';
+import { generateSet } from '../exercises/registry';
+import type { ExerciseType } from '../exercises/types';
 import { streaks, practicedDates, buildCalendar, dailySeries } from './stats';
 import { getSkill } from './curriculum';
 import type { Attempt, PracticeSession } from '../db/schema';
@@ -90,6 +92,18 @@ describe('assessments', () => {
     const atts = [{ date: '2027-01-08', skillIds: ['D.intervals'] }, { date: '2027-01-09', skillIds: ['D.intervals'] }, { date: '2027-01-09', skillIds: ['C.intervals'] }] as Attempt[];
     const w = buildAssessment('weekly', '2027-01-10', {}, atts);
     expect(w.sections.map((s) => s.skillId)).toEqual(['D.intervals', 'C.intervals']);
+  });
+  it('gives each monthly assessment fresh items at the same benchmark difficulty', () => {
+    const m1 = buildAssessment('monthly', '2027-01-31', {}, []);
+    const m2 = buildAssessment('monthly', '2027-02-28', {}, []);
+    expect(m1.id).not.toBe(m2.id);
+    for (const bm of BENCHMARK) {
+      const s1 = m1.sections.find((s) => s.id === bm.id)!, s2 = m2.sections.find((s) => s.id === bm.id)!;
+      expect([s1.type, s1.level, s1.count]).toEqual([s2.type, s2.level, s2.count]);
+      const gen = (a: typeof m1, s: typeof s1) => generateSet({ type: s.type as ExerciseType, level: s.level, params: sectionParams(s) }, s.count, `${a.id}:${s.id}`);
+      const strip = (x: ReturnType<typeof gen>) => JSON.stringify(x.map(({ id: _id, ...rest }) => rest));
+      expect(strip(gen(m1, s1))).not.toBe(strip(gen(m2, s2)));
+    }
   });
   it('compares latest benchmark with baseline', () => {
     const a1 = buildAssessment('baseline', '2026-12-20', {}, []);

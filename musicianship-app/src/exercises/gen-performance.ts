@@ -48,7 +48,9 @@ export function genSightSinging(level: number, params: ExerciseParams, rng: Rng,
     notation: spec,
     input: { kind: 'performance', workflow },
     performance: { melody, bpm, solfegeLabels: labels },
-    explanation: 'Before singing: find do, scan for leaps, spot the rhythm patterns, and audiate the first phrase. Keep going through mistakes — sight-reading is about recovery as much as accuracy.',
+    explanation: workflow === 'audiation'
+      ? 'Find do from the key signature and hear it in your head. Then move through the melody silently, beat by beat — on each leap, imagine the interval before you look ahead. When you check against the playback, note exactly where your inner pitch drifted.'
+      : 'Before singing: find do, scan for leaps, spot the rhythm patterns, and audiate the first phrase. Keep going through mistakes — sight-reading is about recovery as much as accuracy.',
     timed: false, needsAudio: workflow !== 'audiation', needsSinging: workflow !== 'audiation',
   };
 }

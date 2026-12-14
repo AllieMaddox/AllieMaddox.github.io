@@ -121,8 +121,13 @@ export function explainInterval(lo: Pitch, hi: Pitch): string {
   const span = midi(hi) - midi(lo);
   const letters: string[] = [];
   for (let i = 0; i < Math.min(iv.number, 8); i++) letters.push(LETTERS[(letterIndex(lo.letter) + i) % 7]);
-  return `Count letter names ${letters.join('-')}${iv.number > 8 ? '…' : ''}: that is a ${numberName(iv.number)}. It spans ${span} half step${span === 1 ? '' : 's'}, which makes it a ${intervalName(iv)}.`;
+  return `Count letter names ${letters.join('-')}${iv.number > 8 ? '…' : ''}: that is ${article(numberName(iv.number))}. It spans ${span} half step${span === 1 ? '' : 's'}, which makes it ${article(intervalName(iv))}.`;
 }
 
 /** Common simple intervals used in ear-training sets, ordered by typical learning sequence. */
 export const COMMON_INTERVALS: readonly string[] = ['m2', 'M2', 'm3', 'M3', 'P4', 'A4', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'];
+
+/** 'a' or 'an' + word, for interval names (an octave, an Augmented 4th, an 11th). */
+function article(w: string): string {
+  return (/^([aeiouAEIOU]|8|11|18)/.test(w) ? 'an ' : 'a ') + w;
+}

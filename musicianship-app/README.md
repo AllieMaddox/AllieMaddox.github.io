@@ -119,13 +119,16 @@ Each day it ranks every unlocked skill (prerequisites satisfied) by due reviews,
 and curriculum order, picks the best skill per track (at most one or two *new* skills a day), adds
 due reviews, and lays out each mode's time budget. In Studio mode the weakest measured track
 borrows 2 minutes from the strongest. Silent mode swaps singing for audiation or recognition. Travel
-mode routes ear training through VoiceNerd. Every assignment carries its reason. A missed day never
+mode routes ear training through VoiceNerd where the skill has a companion, and starting pitches can come from VoiceNerd's virtual piano. Every assignment carries its reason. A missed day never
 resets anything and never creates a backlog: overdue reviews are simply ranked higher.
+For a skill that is new or still developing, an assignment opens with **Learn first**: the
+concept, then one fully worked example (answer and reasoning shown) before the scored set.
 
 ### Placement
 
 Each section is an independent staircase (blocks of 2–4 items; all right → up, ≤ ⅓ → down; one
-confirmation block on mixed results). The result per skill is *skip*, *brief review*,
+confirmation block on mixed results). **I know this — test out** starts a section at its hardest
+level: pass it and the skill is skipped; miss it and the staircase steps down. The result per skill is *skip*, *brief review*,
 *foundational* or *intensive*, plus a recommended Studio allocation. Placing out of a skill also
 marks its unassessed prerequisites as skipped. Skipped skills start at *Accurate* and are confirmed
 by an early review rather than counted as mastered. Results from outside the app can be entered and

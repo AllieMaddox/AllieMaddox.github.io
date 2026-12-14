@@ -2,7 +2,17 @@ import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 import { cx } from './ui';
 import { useStore } from '../state/store';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+function useOnline(): boolean {
+  const [on, setOn] = useState(navigator.onLine);
+  useEffect(() => {
+    const up = () => setOn(true), down = () => setOn(false);
+    window.addEventListener('online', up); window.addEventListener('offline', down);
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+  }, []);
+  return on;
+}
 import { daysBetween } from '../lib/dates';
 
 const NAV = [
@@ -16,6 +26,7 @@ const NAV = [
 export function Layout() {
   const { data, today } = useStore();
   const loc = useLocation();
+  const online = useOnline();
   const theme = data.settings.theme;
   useEffect(() => {
     const apply = () => {
@@ -42,7 +53,7 @@ export function Layout() {
         <div className="flex h-14 items-center justify-between px-4">
           <Link to="/" className="font-display text-[17px] tracking-tight">The Musicianship Project</Link>
           <div className="flex items-center gap-1">
-            {!navigator.onLine && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted">Offline</span>}
+            {!online && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted">Offline</span>}
             <NavLink to="/settings" aria-label="Settings" className={({ isActive }) => cx('grid size-11 place-items-center rounded-xl', isActive ? 'text-accent' : 'text-muted hover:text-ink')}>
               <Icon name="settings" />
             </NavLink>

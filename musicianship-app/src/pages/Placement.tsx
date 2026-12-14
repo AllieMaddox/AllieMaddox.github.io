@@ -47,6 +47,7 @@ export function PlacementPage() {
           <ul className="list-disc space-y-1 pl-5 text-muted">
             <li>No feedback during placement — the goal is an honest measurement.</li>
             <li>Do sections in any order, and stop any time; progress is saved.</li>
+            <li>Already know a topic? Use <strong>I know this — test out</strong> to start at the hardest level. Pass it and the skill is skipped (later confirmed by an occasional review); miss it and the staircase steps down to find your level.</li>
             <li>Practical sections (singing) are self-rated after a structured check, and are labelled as self-assessed.</li>
             <li>Have headphones for the aural sections. Results from VoiceNerd or a teacher can be entered instead.</li>
           </ul>
@@ -123,14 +124,21 @@ export function PlacementPage() {
                   <div className="flex items-center gap-2">
                     <TrackDot track={getSkill(s.skillId).track} />
                     <span className="flex-1 font-medium">{s.label}</span>
-                    {cat ? <Badge tone={CAT_TONE[cat]}>{cat === 'unassessed' ? 'Skipped' : CATEGORY_LABEL[cat]}</Badge> : s.stair && s.stair.history.length ? <Badge>In progress · L{s.stair.level}</Badge> : null}
+                    {cat ? <Badge tone={CAT_TONE[cat]}>{cat === 'unassessed' ? 'Not assessed' : CATEGORY_LABEL[cat]}</Badge> : s.stair && s.stair.history.length ? <Badge>In progress · L{s.stair.level}</Badge> : null}
                   </div>
                   {s.result && <div className="mt-1 text-xs text-muted">Placed at level {s.stair?.placed} · {pct(s.result.accuracy)} over {s.result.total} items{s.result.selfReported ? ' · self-assessed' : ''}</div>}
                   {!complete && !cat && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       <Button size="sm" onClick={() => setRunning({ secId: s.id, seed: `${a.id}:${s.id}:${s.stair?.history.length ?? 0}` })}>{s.stair?.history.length ? 'Continue' : 'Start'}</Button>
+                      {!s.stair?.history.length && (
+                        <Button size="sm" variant="secondary" onClick={async () => {
+                          const top = getSkill(s.skillId).maxLevel;
+                          await save(a.sections.map((x) => (x.id === s.id ? { ...x, stair: { ...x.stair!, level: top } } : x)));
+                          setRunning({ secId: s.id, seed: `${a.id}:${s.id}:top` });
+                        }}>I know this — test out</Button>
+                      )}
                       <Button size="sm" variant="ghost" onClick={() => setManualFor(manualFor === s.id ? null : s.id)}>Enter outside result</Button>
-                      <Button size="sm" variant="ghost" onClick={() => save(a.sections.map((x) => (x.id === s.id ? { ...x, skipped: true } : x)))}>Skip</Button>
+                      <Button size="sm" variant="ghost" onClick={() => save(a.sections.map((x) => (x.id === s.id ? { ...x, skipped: true } : x)))}>Leave unassessed</Button>
                     </div>
                   )}
                   {manualFor === s.id && <ManualPlacement section={s} onDone={async (level, cat) => {

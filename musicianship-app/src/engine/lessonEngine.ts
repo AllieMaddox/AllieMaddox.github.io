@@ -168,7 +168,7 @@ export function generateLesson(input: LessonInput): Lesson {
     const mastered = SKILLS.filter((s) => s.track === tr && (input.mastery[s.id]?.stage ?? 0) >= FLUENT)
       .sort((a, b) => curriculumRank(b) - curriculumRank(a));
     const pick = mastered[0] ?? SKILLS.filter((s) => s.track === tr).sort((a, b) => curriculumRank(a) - curriculumRank(b))[0];
-    perTrack.set(tr, { skill: pick, m: input.mastery[pick.id], score: 0, isNew: false, due: false, reason: 'Maintenance: apply a mastered skill to fresh material at the highest level' });
+    perTrack.set(tr, { skill: pick, m: input.mastery[pick.id], score: 0, isNew: false, due: false, reason: mastered[0] ? 'Maintenance: apply a mastered skill to fresh material at the highest level' : 'Light introduction to keep this track moving' });
   }
   const chosen = [...perTrack.values()];
   const primaryC = [...chosen].sort((a, b) => (Number(b.isNew) - Number(a.isNew)) || (b.score - a.score))[0];
@@ -247,6 +247,7 @@ export function generateLesson(input: LessonInput): Lesson {
         if (ear) { ear.companion = comp; ear.online = true; }
       }
     }
+
     modes[mode] = list;
   }
   for (const a of modes.studio) allocation[a.block] = (allocation[a.block] ?? 0) + a.minutes;

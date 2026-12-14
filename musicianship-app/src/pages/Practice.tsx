@@ -7,6 +7,10 @@ import { ExerciseRunner, type RunResult } from '../components/exercise/ExerciseR
 import { runToAttempt, withProfile } from '../state/practice';
 import { getSkill } from '../engine/curriculum';
 import { Button, Card, Field, Input, Notice, PageHeader, TextArea, LinkButton } from '../components/ui';
+import { Notation } from '../components/notation/Notation';
+import { AudioButton } from '../components/exercise/AudioButton';
+import { pcName, accidentalSymbol } from '../lib/music/pitch';
+import type { ExerciseItem } from '../exercises/types';
 import vn from '../content/voicenerd.json';
 
 export function PracticePage() {
@@ -78,12 +82,67 @@ export function PracticePage() {
   }} getSession={getSession} onExit={back} />;
 }
 
+/** The correct answer of a worked example, in words, where the input has one. */
+function exampleAnswer(item: ExerciseItem): string | null {
+  const inp = item.input;
+  switch (inp.kind) {
+    case 'choice': return inp.choices.find((c) => c.id === inp.answer)?.label ?? null;
+    case 'note-name': return pcName(inp.answer);
+    case 'accidentals': return inp.letters.map((l, i) => l + accidentalSymbol(inp.answer[i])).join(' ');
+    case 'sequence': return inp.answer.map((id) => inp.options.find((o) => o.id === id)?.label ?? id).join(' – ');
+    default: return null;
+  }
+}
+
+/**
+ * Teach before testing: for a skill that is new or still developing, show the concept and one
+ * fully worked example (with its answer and reasoning) before the scored set begins.
+ */
+function LearnFirst({ assignment, onStart }: { assignment: Assignment; onStart: () => void }) {
+  const { data } = useStore();
+  const skill = getSkill(assignment.skillId!);
+  const ex = assignment.exercise!;
+  const example = useMemo(() => generateSet({ type: ex.type, level: ex.level, params: withProfile(ex.params, data.profile) }, 1, `${assignment.id}#example`)[0],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [assignment.id]);
+  const answer = example ? exampleAnswer(example) : null;
+  const performance = example?.input.kind === 'performance';
+  return (
+    <div className="space-y-4">
+      <PageHeader eyebrow="Learn first" title={skill.name} subtitle={skill.description} />
+      <Card className="space-y-2 text-[15px]">
+        <h3 className="text-base">The concept</h3>
+        <p>{skill.explanation}</p>
+      </Card>
+      {example && !performance && (
+        <Card className="space-y-3">
+          <h3 className="text-base">Worked example</h3>
+          <p className="text-[15px]">{example.prompt}</p>
+          {example.notation && <Notation spec={example.notation} />}
+          {example.audio && example.audio.length > 0 && (
+            <div className="flex flex-wrap gap-2">{example.audio.map((c, k) => <AudioButton key={k} clip={c} size="md" />)}</div>
+          )}
+          {answer && <p className="text-[15px]"><span className="font-medium">Answer:</span> {answer}</p>}
+          {example.reveal && <Notation spec={example.reveal} />}
+          <p className="text-sm text-muted">{example.explanation}</p>
+        </Card>
+      )}
+      {performance && example?.explanation && <Card><h3 className="text-base">How to approach it</h3><p className="mt-1 text-[15px]">{example.explanation}</p></Card>}
+      <Button size="lg" className="w-full" onClick={onStart}>Start practice ({ex.count} items)</Button>
+    </div>
+  );
+}
+
 function ExercisePlay({ assignment, runNo, date, onRecorded, getSession, onExit }: { assignment: Assignment; runNo: number; date: string; onRecorded: (r: RunResult, sessionId: string) => Promise<void>; getSession: () => Promise<PracticeSession>; onExit: () => void }) {
   const { data, recordAttempt } = useStore();
   const ex = assignment.exercise!;
+  const stage = data.mastery.find((m) => m.skillId === assignment.skillId)?.stage ?? 0;
+  const inProgress = typeof localStorage !== 'undefined' && !!localStorage.getItem(`mp-run:${assignment.id}#${runNo}`);
+  const [learning, setLearning] = useState(stage <= 2 && !!assignment.skillId && !inProgress);
   const items = useMemo(() => generateSet({ type: ex.type, level: ex.level, params: withProfile(ex.params, data.profile) }, ex.count, `${assignment.id}#${runNo}`),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [assignment.id, runNo]);
+  if (learning) return <LearnFirst assignment={assignment} onStart={() => { setLearning(false); window.scrollTo(0, 0); }} />;
   return (
     <ExerciseRunner
       items={items}
