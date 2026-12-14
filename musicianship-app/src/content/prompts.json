@@ -1,0 +1,34 @@
+{
+  "documentation": {
+    "general": [
+      "Film your first attempt at today's sight-singing exercise — no retakes. First attempts are the real story.",
+      "Record a 20-second voice memo: what felt different today compared with last week?",
+      "Capture your practice setup today: where are you, how long do you have, what mode did you pick?",
+      "Film the moment you check your answer against the reference — honest reactions welcome.",
+      "Write one sentence about a concept that clicked today, and film yourself explaining it in your own words."
+    ],
+    "A": ["Screen-record a note-reading set and show your response times.", "Show a real choral score and talk through how you plan your road map (repeats, D.S., coda)."],
+    "B": ["Film your hands tapping today's rhythm, then show the app's timing feedback.", "Show a tricky rhythm before and after slowing it down."],
+    "C": ["Film yourself doing an ear-training set with headphones — talk through one you got wrong.", "Try an interval you usually miss on camera, then show what helped."],
+    "D": ["Explain today's theory concept in 30 seconds using a real song you lead in worship.", "Spell a scale or chord out loud from memory, then check it on camera."],
+    "E": ["Film a cold read of today's melody, then the corrected version.", "Show the silent audiation step: look, hear it inside, then sing it."],
+    "travel": ["Film practising on the road — no piano, just your phone and VoiceNerd.", "Show what a 15-minute travel session looks like start to finish."],
+    "silent": ["Film a silent practice session in a public space — explain audiation to your viewers.", "Show how you practise ear training with headphones on a plane or in a waiting room."],
+    "assessment": ["Film part of today's assessment and compare it with your baseline result.", "Talk honestly about the numbers: what improved, what didn't."],
+    "monthEnd": ["Make a before-and-after: replay a sight-singing clip from the start of the month next to today's.", "Summarise this month in three numbers from your Progress page (only the ones you choose to share)."]
+  },
+  "reelIdeas": {
+    "A": ["“I've sung for years, but can I read this?” — note-reading speed test", "How I'm learning to read bass clef as a soprano"],
+    "B": ["Rhythm I always faked — and how I'm finally reading it", "Why 6/8 isn't six fast beats"],
+    "C": ["Day {day}: training my ear like an instrument", "The interval I keep missing (and the trick that's helping)"],
+    "D": ["Theory that actually helps singers: {objective}", "The one fact about half steps that explains every key signature"],
+    "E": ["Cold sight-reading attempt, Day {day}", "Singing a harmony part I've never heard"],
+    "travel": ["Musicianship practice with no piano: travel edition"],
+    "silent": ["Practising singing without making a sound"],
+    "assessment": ["Day {day} progress check: me vs. Day 1"],
+    "monthEnd": ["One month of daily musicianship: honest results"]
+  },
+  "contentCategories": [
+    "Learning journey", "Musical literacy", "Ear-training development", "Sight-reading challenges", "Educational discoveries", "Honest struggles", "Monthly progress comparisons", "Travel practice", "Behind the scenes", "VoiceNerd product development"
+  ]
+}
