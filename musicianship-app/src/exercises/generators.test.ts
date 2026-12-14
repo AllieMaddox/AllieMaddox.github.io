@@ -6,6 +6,8 @@ import type { ExerciseItem, ExerciseType, NotationSpec } from './types';
 import { measureTicks } from '../lib/music/rhythm';
 import { pitchClass, midi } from '../lib/music/pitch';
 import { scoreTaps } from './gen-rhythm';
+import { withWrongNote } from './gen-aural';
+import { melodyAudio } from './common';
 import { keyAccidental } from '../lib/music/keys';
 
 const TYPES = Object.keys(GENERATORS) as ExerciseType[];
@@ -130,4 +132,51 @@ describe('tap scoring', () => {
     expect(s.matched).toBe(1);
   });
   void createRng;
+});
+
+describe('error detection with tied notes', () => {
+  it('alters exactly one written attack, and the audio matches the score everywhere else', () => {
+    for (let level = 1; level <= 5; level++) {
+      for (let seed = 0; seed < 150; seed++) {
+        const item = GENERATORS['error-detection'](level, {}, createRng(`err-${level}-${seed}`));
+        if (item.input.kind !== 'choice') throw new Error('expected choice input');
+        const flat = item.notation!.staves[0].measures.flatMap((m) => m.notes);
+        // Written attacks: a pitched note that is not the continuation of a tie.
+        const written: { idx: number; midi: number }[] = [];
+        let tiedIn = false;
+        flat.forEach((n, i) => {
+          if (!n.rest && n.keys.length && !tiedIn) written.push({ idx: i, midi: midi(n.keys[0]) });
+          tiedIn = !n.rest && !!n.tieNext;
+        });
+        const answer = Number(item.input.answer);
+        // The answer is always an attack, never a tied continuation or rest.
+        expect(written.some((w) => w.idx === answer)).toBe(true);
+        expect(item.input.choices.every((c) => written.some((w) => w.idx === Number(c.id)))).toBe(true);
+        // Audio: one event per written attack; only the answer's pitch differs.
+        const events = item.audio![0].events;
+        expect(events.length).toBe(written.length);
+        const diffs = written.filter((w, k) => events[k].midi[0] !== w.midi).map((w) => w.idx);
+        expect(diffs).toEqual([answer]);
+      }
+    }
+  });
+
+  it('a wrong note on a tied note changes the whole held sound, and nothing else', () => {
+    const P = (letter: 'C' | 'D' | 'E' | 'F' | 'G') => ({ letter, acc: 0, octave: 4 });
+    const notes = [
+      { pitch: P('C'), degree: 0, chroma: 0, ticks: 12, measure: 0 },
+      { pitch: P('E'), degree: 2, chroma: 0, ticks: 12, measure: 0, tieNext: true },
+      { pitch: P('E'), degree: 2, chroma: 0, ticks: 12, measure: 1, tieNext: true },
+      { pitch: P('E'), degree: 2, chroma: 0, ticks: 6, measure: 1 },
+      { pitch: P('D'), degree: 1, chroma: 0, ticks: 6, measure: 1 },
+      { pitch: P('C'), degree: 0, chroma: 0, ticks: 12, measure: 1 },
+    ];
+    const played = withWrongNote(notes, 1, P('F'), 3);
+    expect(played.map((n) => n.pitch!.letter)).toEqual(['C', 'F', 'F', 'F', 'D', 'C']);
+    expect(notes[1].pitch!.letter).toBe('E'); // the written score is untouched
+    const heard = melodyAudio(played, 60).map((e) => e.midi[0]);
+    const written = melodyAudio(notes, 60).map((e) => e.midi[0]);
+    expect(heard.length).toBe(4); // the tie chain is one sound
+    expect(heard).toEqual([written[0], midi(P('F')), written[2], written[3]]);
+  });
 });

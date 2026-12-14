@@ -280,6 +280,14 @@ export function genMelodicDictation(level: number, params: ExerciseParams, rng: 
   };
 }
 
+/** The melody as performed with one wrong note at `idx`; tied continuations of that note follow it. */
+export function withWrongNote(notes: MelodyNote[], idx: number, pitch: Pitch, degree: number): MelodyNote[] {
+  const played = notes.map((n) => ({ ...n }));
+  played[idx] = { ...played[idx], pitch, degree };
+  for (let j = idx; played[j]?.tieNext && played[j + 1]?.pitch; j++) played[j + 1] = { ...played[j + 1], pitch, degree };
+  return played;
+}
+
 export function genErrorDetection(level: number, params: ExerciseParams, rng: Rng): ExerciseItem {
   const fifths = params.fifths ?? rng.int(-2, 2);
   const key = keyFromFifths(fifths, level >= 4 && rng.chance(0.5) ? 'minor' : 'major');
@@ -290,12 +298,9 @@ export function genErrorDetection(level: number, params: ExerciseParams, rng: Rn
   let tied = false;
   m.notes.forEach((n, i) => { if (n.pitch && !tied) attacks.push(i); tied = !!n.pitch && !!n.tieNext; });
   const errIdx = rng.pick(attacks.slice(1));
-  const played = m.notes.map((n) => ({ ...n }));
-  const e = played[errIdx];
+  const e = m.notes[errIdx];
   const delta = level <= 2 ? rng.pick([-2, 2]) : rng.pick([-1, 1]);
-  played[errIdx] = { ...e, degree: e.degree! + delta, pitch: degreePitch(m.tonic, m.key, e.degree! + delta) };
-  // Tied continuation follows the altered pitch.
-  if (e.tieNext && played[errIdx + 1]) played[errIdx + 1] = { ...played[errIdx + 1], pitch: played[errIdx].pitch, degree: played[errIdx].degree };
+  const played = withWrongNote(m.notes, errIdx, degreePitch(m.tonic, m.key, e.degree! + delta), e.degree! + delta);
   const bpm = 80;
   const per: number[] = [];
   const choices = attacks.slice(1).map((i) => {
