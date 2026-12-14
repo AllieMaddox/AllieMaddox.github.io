@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { MODE_INFO, PRACTICE_MODES, type PracticeMode, type PracticeSession } from '../db/schema';
-import { CHALLENGE_END, challengeDay, daysBetween, formatLong, addDays, weekdayShort } from '../lib/dates';
+import { challengeDay, daysBetween, formatLong, addDays, weekdayShort } from '../lib/dates';
 import { getSkill } from '../engine/curriculum';
 import { practicedDates, weekConsistency } from '../engine/stats';
-import { Badge, Button, Card, cx, LinkButton, Notice, PageHeader, pct, Segmented, SectionTitle, TrackDot, Field, Input, TextArea } from '../components/ui';
+import { Badge, Button, Card, cx, LinkButton, Notice, pct, Segmented, SectionTitle, TrackDot, Field, Input, TextArea } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { randomId } from '../lib/rng';
 
@@ -40,17 +40,32 @@ export function TodayPage() {
   const assessmentDone = lesson.assessment && data.assessments.some((a) => a.kind === lesson.assessment && (a.scheduledDate === today || a.date === today) && a.status === 'complete');
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        eyebrow={formatLong(today)}
-        title={before ? `${daysBetween(today, data.profile.challengeStart)} days to go` : after ? 'Challenge complete' : `Day ${day} of 365`}
-        subtitle={before ? 'Preparation: take the placement and baseline, set your range, and try a session.' : after ? `The challenge ended ${formatLong(CHALLENGE_END)}. Keep practising — the engine still adapts.` : lesson.primary.objective}
-      />
+    <div className="academy-dashboard">
+      <section className="academy-hero">
+        <div className="academy-hero-copy">
+          <p className="academy-kicker">THE PIANO STUDIO · 2027</p>
+          <p className="academy-date">{formatLong(today)}</p>
+          <h1>{before ? `${daysBetween(today, data.profile.challengeStart)} days to go` : after ? 'Challenge complete' : `Day ${day} of 365`}</h1>
+          <p className="academy-hero-sub">{before ? 'Your year of reading and playing music begins here.' : after ? 'Keep practising — your course continues to adapt.' : lesson.primary.objective}</p>
+          {data.profile.placementStatus === 'not-started' || data.profile.placementStatus === 'in-progress' ? (
+            <Link className="academy-cta" to="/placement">{data.profile.placementStatus === 'in-progress' ? 'Continue placement' : 'Begin placement'} <span aria-hidden="true">→</span></Link>
+          ) : assignments.find((a) => !doneIds.has(a.id)) ? (
+            <Link className="academy-cta" to={`/practice/${today}/${mode}/${encodeURIComponent(assignments.find((a) => !doneIds.has(a.id))!.id)}`}>{doneCount ? 'Continue practice' : 'Begin practice'} <span aria-hidden="true">→</span></Link>
+          ) : <p className="academy-hero-sub">All assignments complete for this mode.</p>}
+        </div>
+        <div className="academy-keys" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span key={i} className={[0,1,3,4,5].includes(i) ? 'has-black' : ''} />)}</div>
+      </section>
+      <section className="academy-metrics" aria-label="Practice overview">
+        <div><span>Today's plan</span><strong>{totalMin}<small> min</small></strong></div>
+        <div><span>Completed</span><strong>{doneCount}<small> / {assignments.length}</small></strong></div>
+        <div><span>Days practised</span><strong>{[...practiced].length}</strong></div>
+      </section>
+      <div className="academy-progress" role="progressbar" aria-label="Today's assignments" aria-valuemin={0} aria-valuemax={Math.max(1, assignments.length)} aria-valuenow={doneCount}><span style={{ width: `${assignments.length ? doneCount / assignments.length * 100 : 0}%` }} /></div>
 
       {data.profile.placementStatus === 'not-started' && (
         <Card className="border-accent/40">
           <SectionTitle>Start with placement</SectionTitle>
-          <p className="text-[15px] text-muted">An adaptive check of each skill separately (about 30–45 minutes; you can stop and resume). It finds what you can skip, what needs brief review and where to focus, so day 1 starts at your real level.</p>
+          <p className="text-[15px] text-muted">Find your starting level in 30–45 minutes. Skip skills you already know; pause and resume anytime.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <LinkButton to="/placement">Begin placement</LinkButton>
             <Button variant="ghost" onClick={() => updateProfile({ placementStatus: 'skipped' })}>Skip — start from the beginning</Button>
@@ -77,7 +92,7 @@ export function TodayPage() {
         </Card>
       )}
 
-      <section>
+      <section className="academy-mode">
         <Segmented ariaLabel="Practice mode" value={mode} onChange={setMode} options={PRACTICE_MODES.map((m) => ({ value: m, label: MODE_INFO[m].label }))} />
         <p className="mt-2 text-sm text-muted">{MODE_INFO[mode].blurb} About {totalMin} minutes.</p>
       </section>
@@ -100,7 +115,7 @@ export function TodayPage() {
         </div>
       </Card>
 
-      <section>
+      <section className="academy-assignments">
         <SectionTitle action={<span className="text-sm text-muted">{doneCount}/{assignments.length} done</span>}>Today's practice</SectionTitle>
         <ol className="space-y-2">
           {assignments.map((a) => {
@@ -109,7 +124,7 @@ export function TodayPage() {
             const sk = a.skillId ? getSkill(a.skillId) : undefined;
             return (
               <li key={a.id}>
-                <Link to={`/practice/${today}/${mode}/${encodeURIComponent(a.id)}`} className={cx('flex items-start gap-3 rounded-2xl border bg-surface p-3.5 transition hover:border-accent', done ? 'border-good/40' : 'border-line')}>
+                <Link to={`/practice/${today}/${mode}/${encodeURIComponent(a.id)}`} className={cx('flex items-start gap-3 academy-assignment rounded-2xl border bg-surface p-3.5 transition hover:border-accent', done ? 'border-good/40' : 'border-line')}>
                   <span className={cx('mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border', done ? 'border-good bg-good text-white' : 'border-line')}>
                     {done ? <Icon name="check" className="size-4" /> : <span className="text-xs text-muted">{a.minutes}′</span>}
                   </span>
