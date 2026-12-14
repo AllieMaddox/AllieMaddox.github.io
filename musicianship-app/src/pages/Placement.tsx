@@ -141,7 +141,7 @@ export function PlacementPage() {
                       <Button size="sm" variant="ghost" onClick={() => save(a.sections.map((x) => (x.id === s.id ? { ...x, skipped: true } : x)))}>Leave unassessed</Button>
                     </div>
                   )}
-                  {manualFor === s.id && <ManualPlacement section={s} onDone={async (level, cat) => {
+                  {manualFor === s.id && <ManualPlacement skillId={s.skillId} onDone={async (level, cat) => {
                     const skill = getSkill(s.skillId);
                     const stair = { ...s.stair!, done: true, placed: level, level, history: [...(s.stair?.history ?? []), { level, right: cat === 'skip' ? 3 : cat === 'review' ? 2.5 : cat === 'foundational' ? 1.5 : 0.5, asked: 3 }] };
                     await recordAttempt({ exerciseId: `${a.id}:${s.id}:manual`, assessmentId: a.id, skillIds: [s.skillId], type: 'manual', accuracy: cat === 'skip' ? 0.95 : cat === 'review' ? 0.85 : 0.6, correct: 0, total: 0, difficulty: level, attempts: 1, corrections: 0, scoringSource: 'external', context: 'placement', unfamiliar: false, assisted: false, applied: false, placementLevel: Math.max(skill.minLevel, Math.min(skill.maxLevel, level)), placedOut: cat === 'skip', observations: 'Outside result entered by the learner during placement' });
@@ -166,8 +166,8 @@ export function PlacementPage() {
   );
 }
 
-function ManualPlacement({ section, onDone }: { section: AssessmentSection; onDone: (level: number, cat: PlacementCategory) => void }) {
-  const s = getSkill(section.skillId);
+export function ManualPlacement({ skillId, onDone }: { skillId: string; onDone: (level: number, cat: PlacementCategory) => void }) {
+  const s = getSkill(skillId);
   const [level, setLevel] = useState(String(s.minLevel));
   const [cat, setCat] = useState<PlacementCategory>('foundational');
   return (

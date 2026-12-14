@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AppData, Attempt, Assessment, ContentEntry, JournalEntry, Lesson, PracticeMode, PracticeSession, ProductFeedback, Settings, SkillMastery, UserProfile, PlacementCategory } from '../db/schema';
+import type { AppData, Attempt, Assessment, ContentEntry, JournalEntry, Lesson, PracticeMode, PracticeSession, ProductFeedback, Settings, HymnPrefs, SkillMastery, UserProfile, PlacementCategory } from '../db/schema';
 import * as db from '../db/db';
 import { getSkill, SKILL_BY_ID } from '../engine/curriculum';
 import { applyApplication, applyAttempt, emptyMastery, setPlacement } from '../engine/mastery';
 import { APPLICATION_TARGETS } from '../engine/application';
-import { generateLesson, ENGINE_VERSION } from '../engine/lessonEngine';
+import { generateLesson, applyHymnPrefs, ENGINE_VERSION } from '../engine/lessonEngine';
 import { challengeDay, daysBetween, localYmd } from '../lib/dates';
 import { randomId } from '../lib/rng';
 
@@ -34,6 +34,8 @@ interface Store {
   deleteFeedback(id: string): Promise<void>;
   updateProfile(p: Partial<UserProfile>): Promise<void>;
   updateSettings(s: Partial<Settings>): Promise<void>;
+  /** Save hymn preferences and update the hymn blocks of today's and future stored lessons. */
+  setHymnPrefs(p: HymnPrefs): Promise<void>;
   setPlacements(entries: { skillId: string; level: number; category: PlacementCategory }[]): Promise<void>;
   replaceAll(d: AppData): Promise<void>;
   clearAll(): Promise<void>;
@@ -115,6 +117,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         attempts: d.attempts.filter((a) => { const g = daysBetween(a.date, date); return g >= 0 && g <= 7; }),
         vocalRange: d.profile.vocalRange,
         minorSolfege: d.profile.learning.minorSolfege,
+        hymn: d.settings.hymn,
       };
     };
 
@@ -234,6 +237,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await db.putSettings(ns);
         if (p.theme) localStorage.setItem('mp-theme', JSON.stringify(p.theme));
         commit((x) => ({ ...x, settings: ns }));
+      },
+      async setHymnPrefs(p) {
+        const ns = { ...get().settings, hymn: p };
+        await db.putSettings(ns);
+        const lessons = get().lessons.filter((l) => l.date >= today).map((l) => applyHymnPrefs(l, p));
+        await db.putMany('lessons', lessons);
+        commit((x) => ({ ...x, settings: ns, lessons: [...x.lessons.filter((l) => !lessons.some((y) => y.id === l.id)), ...lessons] }));
       },
       async setPlacements(entries) {
         const d = get();

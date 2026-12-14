@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateLesson, rankCandidates, type LessonInput } from './lessonEngine';
+import { applyHymnPrefs, generateLesson, rankCandidates, type LessonInput } from './lessonEngine';
 import { DEFAULT_THRESHOLDS, type SkillMastery, PRACTICE_MODES } from '../db/schema';
 import { SKILLS, getSkill } from './curriculum';
 import { emptyMastery } from './mastery';
@@ -111,8 +111,25 @@ describe('lesson engine', () => {
     const hymn = (l: (typeof titles)[number]) => l.modes.studio.find((a) => a.block === 'hymn')!;
     expect(new Set(titles.slice(0, 7).map((l) => hymn(l).exercise!.params!.hymn)).size).toBe(1);
     expect(titles.slice(0, 7).map((l) => hymn(l).exercise!.params!.step)).toEqual([0, 1, 2, 3, 4, 5, 6]);
-    expect(hymn(titles[6]).title).toMatch(/Weekly hymn challenge/);
+    expect(hymn(titles[6]).title).toMatch(/Weekly challenge: sight-read an unfamiliar hymn/);
     expect(hymn(titles[7]).exercise!.params!.hymn).not.toBe(hymn(titles[0]).exercise!.params!.hymn);
+  });
+
+  it('uses a hymn from your own hymnal and replaces mastered steps with unfamiliar sight-reading', () => {
+    const prefs = { substitutes: { '1': 'No. 245, Holy, Holy, Holy' }, skipSteps: [0, 1, 2] };
+    const days = Array.from({ length: 7 }, (_, i) => generateLesson({ ...input({}, `2027-01-0${i + 1}`), hymn: prefs }));
+    const hymn = (l: (typeof days)[number], mode: 'studio' | 'travel' = 'studio') => l.modes[mode].find((a) => a.block === 'hymn')!;
+    expect(days.map((l) => hymn(l).exercise!.params!.step)).toEqual([7, 7, 7, 3, 4, 5, 6]);
+    expect(hymn(days[0]).title).toMatch(/unfamiliar/);
+    expect(hymn(days[3]).title).toContain('No. 245');
+    expect(hymn(days[3]).exercise!.params!.ownHymn).toBe('No. 245, Holy, Holy, Holy');
+    // Travel keeps the away-from-the-piano study of the week's hymn.
+    expect(hymn(days[0], 'travel').exercise!.params!.step).toBe(0);
+    // Changing preferences later rewrites only the hymn blocks of a stored lesson.
+    const plain = generateLesson(input({}, '2027-01-02'));
+    const patched = applyHymnPrefs(plain, prefs);
+    expect(hymn(patched).exercise!.params!.step).toBe(7);
+    expect(patched.modes.studio.filter((a) => a.block !== 'hymn')).toEqual(plain.modes.studio.filter((a) => a.block !== 'hymn'));
   });
 
   it('marks assessment days', () => {

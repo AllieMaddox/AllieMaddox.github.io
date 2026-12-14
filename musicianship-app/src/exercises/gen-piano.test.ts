@@ -41,4 +41,15 @@ describe('piano exercises', () => {
     expect(genHymnPractice(1, { hymn: 'st-anne', step: 2, variant: 'away' }, createRng(1)).prompt).toMatch(/Away from the piano/);
     expect(genHymnSight(3, { hymn: 'cwm-rhondda' }, createRng(1)).prompt).toMatch(/Cwm Rhondda/);
   });
+
+  it('uses your own hymn, and reads unfamiliar music for the challenge and skipped steps', () => {
+    const own = genHymnPractice(1, { hymn: 'st-anne', step: 3, ownHymn: 'No. 12' }, createRng(1));
+    expect(own.prompt).toContain('No. 12 (from your hymnal)');
+    expect(own.prompt).not.toMatch(/St\. Anne/);
+    for (const step of [6, 7]) {
+      const u = genHymnPractice(1, { hymn: 'st-anne', step, ownHymn: 'No. 12' }, createRng(1));
+      expect(u.prompt).toMatch(/never played/);
+      expect(u.prompt).not.toContain('No. 12');
+    }
+  });
 });

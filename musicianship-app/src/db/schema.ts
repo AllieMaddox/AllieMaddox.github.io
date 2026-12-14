@@ -76,6 +76,15 @@ export interface Settings {
   publishing: { reelsPerWeek: number; days: number[] };
   lastBackupAt?: string;
   backupReminderDays: number;
+  /** Hymn-of-the-week preferences: your own hymns by week number, and practice steps you have already mastered. */
+  hymn: HymnPrefs;
+}
+
+export interface HymnPrefs {
+  /** week number → a hymn from your own hymnal (number and/or title) */
+  substitutes: Record<string, string>;
+  /** at-the-piano steps (0–5) replaced by sight-reading an unfamiliar hymn */
+  skipSteps: number[];
 }
 
 export type ScoringSource = 'auto' | 'self' | 'external';
@@ -350,5 +359,6 @@ export function defaultSettings(): Settings {
     tapLatencyMs: 0,
     publishing: { reelsPerWeek: 3, days: [1, 3, 5] },
     backupReminderDays: 7,
+    hymn: { substitutes: {}, skipSteps: [] },
   };
 }

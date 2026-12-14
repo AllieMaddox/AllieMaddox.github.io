@@ -7,6 +7,7 @@ import { requestPersistence, storageInfo, type StorageInfo } from '../db/db';
 import { pitchName, spellMidi } from '../lib/music/pitch';
 import { eventToAudioTime, outputLatency, playClip, playPitch, unlockAudio } from '../lib/audio/engine';
 import { formatLong, localYmd } from '../lib/dates';
+import { HYMN_STEP_TITLES } from '../exercises/gen-piano';
 import { Button, Card, Field, Input, Notice, PageHeader, Segmented, Select, SectionTitle } from '../components/ui';
 
 function download(name: string, text: string, type: string) {
@@ -33,7 +34,7 @@ function Section({ id, title, children }: { id?: string; title: string; children
 const MIDI_OPTIONS = Array.from({ length: 49 }, (_, i) => 36 + i); // C2–C6
 
 export function SettingsPage() {
-  const { data, updateProfile, updateSettings } = useStore();
+  const { data, updateProfile, updateSettings, setHymnPrefs } = useStore();
   const loc = useLocation();
   useEffect(() => { if (loc.hash) document.getElementById(loc.hash.slice(1))?.scrollIntoView(); }, [loc.hash]);
   const p = data.profile, s = data.settings;
@@ -52,6 +53,23 @@ export function SettingsPage() {
         <Field label="Minor-key solfège"><Segmented ariaLabel="Minor solfège" value={p.learning.minorSolfege} onChange={(v) => updateProfile({ learning: { ...p.learning, minorSolfege: v } })} options={[{ value: 'do', label: 'Do-based (do re me)' }, { value: 'la', label: 'La-based (la ti do)' }]} /></Field>
         <Toggle label="Show solfège under sight-singing notes by default" hint="Counts as assisted: results stay below Fluent while labels are on." checked={p.learning.showSolfegeLabels} onChange={(v) => updateProfile({ learning: { ...p.learning, showSolfegeLabels: v } })} />
         <p className="text-xs text-muted">Challenge: {formatLong(p.challengeStart)} – 365 days. Placement: {p.placementStatus.replace('-', ' ')}.</p>
+      </Section>
+
+      <Section id="hymn" title="Hymn practice">
+        <p className="text-sm text-muted">Mark the weekly practice steps you can already do. On those days you sight-read a hymn you have never played instead. The weekly challenge is always an unfamiliar hymn.</p>
+        {HYMN_STEP_TITLES.slice(0, 6).map((t, i) => (
+          <Toggle key={t} label={`Skip day ${i + 1}: ${t}`} checked={s.hymn.skipSteps.includes(i)}
+            onChange={(v) => setHymnPrefs({ ...s.hymn, skipSteps: v ? [...s.hymn.skipSteps, i].sort((a, b) => a - b) : s.hymn.skipSteps.filter((x) => x !== i) })} />
+        ))}
+        <div>
+          <div className="text-sm font-medium">Hymns from your own hymnal</div>
+          {Object.keys(s.hymn.substitutes).length === 0
+            ? <p className="text-sm text-muted">None yet. On a hymn-of-the-week screen, choose “Use a hymn from my hymnal”.</p>
+            : <ul className="mt-1 space-y-1">{Object.entries(s.hymn.substitutes).sort(([a], [b]) => Number(a) - Number(b)).map(([w, h]) => (
+              <li key={w} className="flex items-center justify-between gap-2 text-sm"><span>Week {w}: {h}</span>
+                <Button size="sm" variant="ghost" onClick={() => { const rest = { ...s.hymn.substitutes }; delete rest[w]; setHymnPrefs({ ...s.hymn, substitutes: rest }); }}>Remove</Button></li>
+            ))}</ul>}
+        </div>
       </Section>
 
       <Section title="Appearance & accessibility">

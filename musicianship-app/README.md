@@ -19,18 +19,23 @@ device, and is hosted for free on GitHub Pages at `/musicianship/`.
 | Where | What it does |
 |---|---|
 | **Today** | Challenge day (by calendar date), placement prompt, practice mode (Studio ~30 min, Travel ~15, Minimum ~5, Silent), the day's focus with explanation and success criteria, the assignment list (each with *why it was chosen*), finish-session, documentation prompt and reel idea, the week at a glance. |
-| **Learn** | All 69 skills by track and unit with stage and level; each skill page explains what is still needed for the next stage, shows history and milestones, lets you practise it now or enter an outside result. **Practice Lab** runs any of the 42 exercise types with your own settings. |
+| **Learn** | All 69 skills by track and unit with stage and level; each skill page explains what is still needed for the next stage, shows history and milestones, lets you practise it now, enter an outside result or set its placement from a result you already have. **Practice Lab** runs any of the 42 exercise types with your own settings. |
 | **Progress** | Overview (competencies per track, strengths, needs attention, breakthroughs, upcoming assessments), 365-day calendar with day detail, charts (accuracy per track: measured results filled, self-assessed hollow; minutes per day; monthly trends; benchmark history), assessments. |
 | **Journal** | Searchable entries (learned, challenged, breakthroughs, confidence, observations, recording references, tags), weekly/monthly summaries built only from recorded data, and a separate **VoiceNerd product feedback** log that keeps “product issue” apart from “my learning”. |
 | **Content** | Reel planner (hook, talking points, footage, script, caption, CTA, assets, status, metrics), a publishing schedule (default 3 reels/week), idea bank, and a share summary that contains only the items you tick. |
-| **Settings** (gear icon) | Vocal range, default mode, do- or la-based minor, solfège labels, theme, reduced motion, larger notation, tap-latency calibration, VoiceNerd link, mastery thresholds, publishing rhythm, backups (JSON), CSV exports, restore, storage protection, erase. |
+| **Settings** (gear icon) | Vocal range, default mode, hymn practice (skipped steps, your own hymns), do- or la-based minor, solfège labels, theme, reduced motion, larger notation, tap-latency calibration, VoiceNerd link, mastery thresholds, publishing rhythm, backups (JSON), CSV exports, restore, storage protection, erase. |
 
-**Hymn of the week:** each week (52 public-domain hymns, easiest first, listed in
-`src/content/hymns.json`) you learn one hymn from your own hymnal in seven daily steps — survey,
-soprano + bass, each hand complete, all parts line by line, read ahead, accompany, and on day 7 the
-**weekly hymn challenge** (one stanza straight through, self-rated). Travel mode studies the same
-hymn away from the keyboard. Free public-domain scores: hymnary.org, the Open Hymnal Project, CPDL,
-IMSLP. Harmonisations and keys differ between hymnals; tiers are approximate.
+**Hymn of the week:** the goal is fluent four-part reading at sight, not a repertoire of 52 hymns.
+Each week names a public-domain hymn (easiest first, listed in `src/content/hymns.json`) as practice
+material for six daily steps — survey, soprano + bass, each hand complete, all parts line by line,
+read ahead, accompany. Day 7 is the **weekly challenge**: one stanza of a hymn you have never
+played, read straight through and self-rated. On the hymn screen, **Use a hymn from my hymnal**
+replaces the week's suggestion with any hymn you choose (it applies to the rest of that week), and
+**I can already do “…” — skip it** retires a step you have mastered: on that day you sight-read an
+unfamiliar hymn instead. Both are listed in Settings → Hymn practice, where skipped steps can be
+brought back. Travel mode studies the week's hymn away from the keyboard. Free public-domain scores:
+hymnary.org, the Open Hymnal Project, CPDL, IMSLP. Harmonisations and keys differ between hymnals;
+tiers are approximate.
 
 **Before 1 January:** take the placement (about 30–45 minutes, resumable), then the baseline
 benchmark (Progress → Assessments), set your vocal range, and calibrate tapping with the
@@ -145,8 +150,10 @@ confirmation block on mixed results). **I know this — test out** starts a sect
 level: pass it and the skill is skipped; miss it and the staircase steps down. The result per skill is *skip*, *brief review*,
 *foundational* or *intensive*, plus a recommended Studio allocation. Placing out of a skill also
 marks its unassessed prerequisites as skipped. Skipped skills start at *Accurate* and are confirmed
-by an early review rather than counted as mastered. Results from outside the app can be entered and
-are labelled as external.
+by an early review rather than counted as mastered. Results from outside the app (a teacher's
+assessment, an earlier placement) can be entered as a level and result — during placement with
+**Enter outside result**, or at any time with **Set placement** on a skill's page — and are labelled
+as external.
 
 ### Piano assessment is manual
 

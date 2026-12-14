@@ -6,6 +6,9 @@ import { generateSet } from '../exercises/registry';
 import { ExerciseRunner, type RunResult } from '../components/exercise/ExerciseRunner';
 import { runToAttempt, withProfile } from '../state/practice';
 import { getSkill } from '../engine/curriculum';
+import { weeklyHymn } from '../engine/lessonEngine';
+import { HYMN_STEP_TITLES, UNFAMILIAR_STEPS } from '../exercises/gen-piano';
+import { challengeDay } from '../lib/dates';
 import { Button, Card, Field, Input, Notice, PageHeader, TextArea, LinkButton } from '../components/ui';
 import { Notation } from '../components/notation/Notation';
 import { AudioButton } from '../components/exercise/AudioButton';
@@ -141,12 +144,18 @@ function ExercisePlay({ assignment, runNo, date, onRecorded, getSession, onExit 
   const inProgress = typeof localStorage !== 'undefined' && !!localStorage.getItem(`mp-run:${assignment.id}#${runNo}`);
   // The weekly hymn block repeats daily, so its introduction is shown only the first time.
   const [learning, setLearning] = useState((assignment.block === 'hymn' ? stage === 0 : stage <= 2) && !!assignment.skillId && !inProgress);
+  const paramKey = JSON.stringify(ex.params ?? {});
   const items = useMemo(() => generateSet({ type: ex.type, level: ex.level, params: withProfile(ex.params, data.profile) }, ex.count, `${assignment.id}#${runNo}`),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [assignment.id, runNo]);
+    [assignment.id, runNo, paramKey]);
+  // Only the weekly challenge and the replacement for a mastered step are music you have not practised.
+  const hymnUnfamiliar = ex.type !== 'hymn-practice' || (ex.params?.variant !== 'away' && UNFAMILIAR_STEPS.includes(ex.params?.step ?? -1));
   if (learning) return <LearnFirst assignment={assignment} onStart={() => { setLearning(false); window.scrollTo(0, 0); }} />;
   return (
+    <div className="space-y-4">
+    {assignment.block === 'hymn' && <HymnOptions date={date} assignment={assignment} />}
     <ExerciseRunner
+      key={paramKey}
       items={items}
       runKey={`${assignment.id}#${runNo}`}
       title={`${assignment.title} · level ${ex.level}`}
@@ -154,7 +163,7 @@ function ExercisePlay({ assignment, runNo, date, onRecorded, getSession, onExit 
       onFinish={async (r) => {
         if (!r.total) { await onRecorded(r, ''); return ['Nothing was scored (all items skipped).']; }
         const s = await getSession();
-        const out = await recordAttempt({ ...runToAttempt(r, { skillId: assignment.skillId!, type: ex.type, level: ex.level, context: 'practice', exerciseId: `${assignment.id}#${runNo}`, sessionId: s.id, assignmentId: assignment.id, firstAttempt: runNo === 0, date }) });
+        const out = await recordAttempt({ ...runToAttempt(r, { skillId: assignment.skillId!, type: ex.type, level: ex.level, context: 'practice', exerciseId: `${assignment.id}#${runNo}`, sessionId: s.id, assignmentId: assignment.id, firstAttempt: runNo === 0, date }), unfamiliar: hymnUnfamiliar });
         await onRecorded(r, s.id);
         return out.messages;
       }}
@@ -165,6 +174,40 @@ function ExercisePlay({ assignment, runNo, date, onRecorded, getSession, onExit 
         </Card>
       )}
     />
+    </div>
+  );
+}
+
+/** Use a hymn from your own hymnal this week, or retire a practice step you have already mastered. */
+function HymnOptions({ date, assignment }: { date: string; assignment: Assignment }) {
+  const { data, setHymnPrefs } = useStore();
+  const prefs = data.settings.hymn;
+  const { week, step } = weeklyHymn(challengeDay(date, data.profile.challengeStart));
+  const current = prefs.substitutes[String(week)] ?? '';
+  const away = assignment.exercise?.params?.variant === 'away';
+  const shownStep = assignment.exercise?.params?.step ?? step;
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(current);
+  const canSkip = !away && step < 6 && !prefs.skipSteps.includes(step);
+  if (!away && UNFAMILIAR_STEPS.includes(shownStep)) {
+    return prefs.skipSteps.length ? <p className="text-sm text-muted">Mastered steps you skip are listed in <Link to="/settings#hymn" className="underline">Settings</Link>, where you can bring them back.</p> : null;
+  }
+  return (
+    <Card className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setOpen((x) => !x)}>{current ? 'Change the hymn from my hymnal' : 'Use a hymn from my hymnal'}</Button>
+        {canSkip && <Button size="sm" variant="ghost" onClick={() => setHymnPrefs({ ...prefs, skipSteps: [...prefs.skipSteps, step].sort((a, b) => a - b) })}>I can already do “{HYMN_STEP_TITLES[step]}” — skip it</Button>}
+      </div>
+      {open && (
+        <div className="space-y-2">
+          <Field label={`Hymn for week ${week}`} hint="Number and title from your own hymnal. It replaces the suggested hymn for the rest of this week."><Input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. No. 245, Holy, Holy, Holy" /></Field>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" disabled={!text.trim()} onClick={async () => { await setHymnPrefs({ ...prefs, substitutes: { ...prefs.substitutes, [String(week)]: text.trim() } }); setOpen(false); }}>Use this hymn</Button>
+            {current && <Button size="sm" variant="ghost" onClick={async () => { const rest = { ...prefs.substitutes }; delete rest[String(week)]; await setHymnPrefs({ ...prefs, substitutes: rest }); setText(''); setOpen(false); }}>Back to the suggested hymn</Button>}
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }
 

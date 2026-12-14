@@ -4,7 +4,7 @@
  */
 import { SKILLS, TRACK_IDS, TRACKS, UNITS, curriculumRank, getSkill, type Skill } from './curriculum';
 import { isDue, overdueDays, prerequisiteSatisfied, recentAccuracy, ACCURATE, FLUENT, RETAINED } from './mastery';
-import type { Assignment, Lesson, MasteryThresholds, PracticeMode, SkillMastery, TrackId, Attempt } from '../db/schema';
+import type { Assignment, HymnPrefs, Lesson, MasteryThresholds, PracticeMode, SkillMastery, TrackId, Attempt } from '../db/schema';
 import { challengeDay, daysBetween, isLastDayOfMonth, scheduledAssessment } from '../lib/dates';
 import { hashString } from '../lib/rng';
 import { TYPE_INFO } from '../exercises/registry';
@@ -12,14 +12,14 @@ import type { ExerciseConfig, ExerciseParams } from '../exercises/types';
 import prompts from '../content/prompts.json';
 import vn from '../content/voicenerd.json';
 import { intervalSet } from '../exercises/gen-aural';
-import { WEEKLY_HYMNS, HYMN_STEP_TITLES, hymnTitle } from '../exercises/gen-piano';
+import { WEEKLY_HYMNS, HYMN_STEP_TITLES, UNFAMILIAR_STEPS, hymnTitle } from '../exercises/gen-piano';
 
 /** The primary goal: reading and playing four-part hymns at the piano. Track F is prioritised. */
 export const PRIORITY_TRACK: TrackId = 'F';
 /** Practised through the weekly hymn block, not picked as a daily skill. */
 export const HYMN_SKILL = 'F.hymn';
 
-export const ENGINE_VERSION = 2;
+export const ENGINE_VERSION = 3;
 
 export interface LessonInput {
   date: string;
@@ -30,6 +30,8 @@ export interface LessonInput {
   attempts: Attempt[];
   vocalRange: [number, number];
   minorSolfege: 'do' | 'la';
+  /** own-hymnal substitutes and mastered steps (Settings) */
+  hymn?: HymnPrefs;
 }
 
 export interface Candidate {
@@ -159,19 +161,33 @@ export function weeklyHymn(day: number | null): { hymn: (typeof WEEKLY_HYMNS)[nu
   return { hymn: WEEKLY_HYMNS[week % WEEKLY_HYMNS.length], week: week + 1, step: (d - 1) % 7 };
 }
 
-function hymnAssignment(id: string, day: number | null, minutes: number, input: LessonInput, mode: PracticeMode): Assignment {
-  const { hymn, week, step } = weeklyHymn(day);
+function hymnAssignment(id: string, day: number | null, minutes: number, level: number, prefs: HymnPrefs | undefined, mode: PracticeMode): Assignment {
+  const { hymn, week, step: dayStep } = weeklyHymn(day);
   const away = mode === 'travel';
-  const level = input.mastery[HYMN_SKILL]?.level ?? 1;
-  const challenge = step === 6 && !away;
+  // A step you have mastered is replaced by sight-reading an unfamiliar hymn (step 7).
+  const step = !away && dayStep < 6 && (prefs?.skipSteps ?? []).includes(dayStep) ? 7 : dayStep;
+  const own = prefs?.substitutes?.[String(week)]?.trim();
+  const name = own ? `${own} (from your hymnal)` : hymnTitle(hymn);
+  const short = own || hymn.tune;
+  const unfamiliar = !away && UNFAMILIAR_STEPS.includes(step);
+  const silent = mode === 'silent' ? ' Silent mode: digital piano with headphones, or finger it silently on the keys.' : '';
   return {
     id, block: 'hymn', skillId: HYMN_SKILL,
-    title: challenge ? `Weekly hymn challenge: ${hymn.tune}` : `${BLOCK_TITLE.hymn}: ${hymn.tune}`,
+    title: step === 6 && !away ? 'Weekly challenge: sight-read an unfamiliar hymn' : step === 7 ? 'Sight-read an unfamiliar hymn' : `${BLOCK_TITLE.hymn}: ${short}`,
     minutes,
-    reason: `Week ${week}: ${hymnTitle(hymn)}. Day ${step + 1} of 7 — ${away ? 'study away from the piano' : HYMN_STEP_TITLES[step].toLowerCase()}.${mode === 'silent' ? ' Silent mode: digital piano with headphones, or finger it silently on the keys.' : ''}`,
-    exercise: { type: 'hymn-practice', level, params: { hymn: hymn.id, step, ...(away ? { variant: 'away' } : {}) }, count: 1 },
+    reason: unfamiliar
+      ? `Week ${week}, day ${dayStep + 1} of 7. ${step === 6 ? 'The weekly challenge is always a hymn you have not practised: fluent reading at sight is the goal.' : `You marked “${HYMN_STEP_TITLES[dayStep]}” as mastered, so today you read new music instead.`}${silent}`
+      : `Week ${week}: ${name}. Day ${dayStep + 1} of 7 — ${away ? 'study away from the piano' : HYMN_STEP_TITLES[step].toLowerCase()}.${silent}`,
+    exercise: { type: 'hymn-practice', level, params: { hymn: hymn.id, step, ...(own ? { ownHymn: own } : {}), ...(away ? { variant: 'away' } : {}) }, count: 1 },
     silent: true,
   };
+}
+
+/** Rebuild a lesson's hymn blocks after the hymn preferences change (everything else is kept). */
+export function applyHymnPrefs(lesson: Lesson, prefs: HymnPrefs): Lesson {
+  const modes = Object.fromEntries(Object.entries(lesson.modes).map(([mode, list]) => [mode, list.map((a) =>
+    a.block === 'hymn' && a.exercise ? hymnAssignment(a.id, lesson.challengeDay, a.minutes, a.exercise.level, prefs, mode as PracticeMode) : a)])) as Lesson['modes'];
+  return { ...lesson, modes };
 }
 
 function pickTemplate(list: string[], seed: string, vars: Record<string, string>): string {
@@ -233,7 +249,7 @@ export function generateLesson(input: LessonInput): Lesson {
     if (mode === 'minimum') {
       const p = primaryC;
       list.push({ id: id('primary'), block: 'primary', skillId: p.skill.id, title: `${p.skill.name}`, minutes: 3, reason: `Highest priority today. ${p.reason}`, exercise: exerciseFor(p.skill, p.m, 3, input) });
-      list.push(hymnAssignment(id('hymn'), day, 2, input, mode));
+      list.push(hymnAssignment(id('hymn'), day, 2, input.mastery[HYMN_SKILL]?.level ?? 1, input.hymn, mode));
       modes[mode] = list;
       continue;
     }
@@ -259,7 +275,7 @@ export function generateLesson(input: LessonInput): Lesson {
         list.push({ id: id('doc'), block: 'doc', title: 'Document today', minutes: b.minutes, reason: 'Two minutes of honest documentation builds your year-long record (journal, clip or note).' });
         continue;
       }
-      if (b.block === 'hymn') { list.push(hymnAssignment(id('hymn'), day, b.minutes, input, mode)); continue; }
+      if (b.block === 'hymn') { list.push(hymnAssignment(id('hymn'), day, b.minutes, input.mastery[HYMN_SKILL]?.level ?? 1, input.hymn, mode)); continue; }
       if (b.block === 'notation') {
         const [first, second] = notationOrder;
         const m1 = second && b.minutes >= 4 ? Math.ceil(b.minutes * 0.6) : b.minutes;
