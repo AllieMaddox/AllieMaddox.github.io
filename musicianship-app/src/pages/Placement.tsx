@@ -48,7 +48,7 @@ export function PlacementPage() {
             <li>No feedback during placement — the goal is an honest measurement.</li>
             <li>Do sections in any order, and stop any time; progress is saved.</li>
             <li>Already know a topic? Use <strong>I know this — test out</strong> to start at the hardest level. Pass it and the skill is skipped (later confirmed by an occasional review); miss it and the staircase steps down to find your level.</li>
-            <li>Practical sections (singing) are self-rated after a structured check, and are labelled as self-assessed.</li>
+            <li>Piano and singing sections are self-rated — you play or sing, then rate yourself honestly — and are labelled as self-assessed. Do the piano sections at your piano.</li>
             <li>Have headphones for the aural sections. Results from VoiceNerd or a teacher can be entered instead.</li>
           </ul>
           <Button size="lg" className="w-full" onClick={start}>Begin placement</Button>
@@ -87,7 +87,7 @@ export function PlacementPage() {
       }} />;
   }
 
-  const groups: PlacementSectionDef['group'][] = ['Written', 'Aural', 'Practical'];
+  const groups: PlacementSectionDef['group'][] = ['Piano', 'Written', 'Aural', 'Practical'];
   const doneCount = a.sections.filter((s) => s.stair?.done || s.skipped).length;
   const categories: Record<string, PlacementCategory> = {};
   for (const s of a.sections) { const c = sectionCategory(s); if (c && c !== 'unassessed') categories[s.skillId] = c; }
@@ -215,7 +215,7 @@ function SkillProfile({ sections, inferred }: { sections: AssessmentSection[]; i
       <div>
         <div className="mb-2 text-sm font-medium">Recommended Studio allocation (minutes)</div>
         <div className="grid grid-cols-5 gap-2 text-center">
-          {([['ear', 'Ear'], ['notation', 'Notation'], ['rhythm', 'Rhythm'], ['sight', 'Sight-singing']] as const).map(([k, l]) => (
+          {([['piano', 'Piano & hymn'], ['ear', 'Ear & singing'], ['notation', 'Notation'], ['rhythm', 'Rhythm']] as const).map(([k, l]) => (
             <div key={k} className="rounded-xl bg-surface-2 p-2"><div className="font-display text-2xl">{alloc[k]}</div><div className="text-[11px] text-muted">{l}</div></div>
           ))}
           <div className="rounded-xl bg-surface-2 p-2"><div className="font-display text-2xl">2</div><div className="text-[11px] text-muted">Document</div></div>

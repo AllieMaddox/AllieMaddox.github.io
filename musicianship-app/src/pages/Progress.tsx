@@ -20,7 +20,7 @@ export function ProgressTabs() {
   );
 }
 
-const TRACK_COLOR: Record<TrackId, string> = { A: 'var(--track-a)', B: 'var(--track-b)', C: 'var(--track-c)', D: 'var(--track-d)', E: 'var(--track-e)' };
+const TRACK_COLOR: Record<TrackId, string> = { A: 'var(--track-a)', B: 'var(--track-b)', C: 'var(--track-c)', D: 'var(--track-d)', E: 'var(--track-e)', F: 'var(--track-f)' };
 
 export function ProgressPage() {
   const { data, today, masteryMap } = useStore();

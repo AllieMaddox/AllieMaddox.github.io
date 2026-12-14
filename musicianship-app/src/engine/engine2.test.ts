@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { stairStep, initStair, categorize, PLACEMENT_SECTIONS, inferredSkips, recommendedAllocation, selfRatedToRight } from './placement';
 import { buildAssessment, benchmarkSeries, compareWithBaseline, BENCHMARK, sectionParams } from './assessments';
 import { generateSet } from '../exercises/registry';
+import { WEEKLY_HYMNS } from '../exercises/gen-piano';
 import type { ExerciseType } from '../exercises/types';
 import { streaks, practicedDates, buildCalendar, dailySeries } from './stats';
 import { getSkill } from './curriculum';
@@ -73,9 +74,10 @@ describe('placement staircase', () => {
   });
   it('allocates 28 minutes with more time where needed', () => {
     const a = recommendedAllocation({ 'C.intervals': 'intensive', 'C.degrees': 'intensive', 'A.treble': 'skip', 'D.intervals': 'skip', 'B.simple': 'review', 'E.intervallic': 'foundational' });
-    expect(a.ear + a.notation + a.rhythm + a.sight).toBe(28);
-    expect(a.ear).toBeGreaterThan(8);
-    expect(a.notation).toBeLessThan(5);
+    expect(a.piano + a.ear + a.notation + a.rhythm).toBe(28);
+    expect(a.piano).toBeGreaterThanOrEqual(12); // piano stays the largest block
+    expect(a.ear).toBeGreaterThan(5);
+    expect(a.notation).toBeLessThan(4);
     expect(selfRatedToRight(0.9)).toBe(3);
   });
 });
@@ -105,12 +107,22 @@ describe('assessments', () => {
       expect(strip(gen(m1, s1))).not.toBe(strip(gen(m2, s2)));
     }
   });
+  it('monthly assessments include a fresh hymn passage and a different unfamiliar hymn each month', () => {
+    const jan = buildAssessment('monthly', '2027-01-31', {}, []);
+    const feb = buildAssessment('monthly', '2027-02-28', {}, []);
+    const sight = (a: typeof jan) => a.sections.find((s) => s.id === 'hymn-sight')!;
+    expect(jan.sections.some((s) => s.id === 'cur-hymn' && s.type === 'hymn-reading')).toBe(true);
+    expect(sight(jan).params!.hymn).not.toBe(sight(feb).params!.hymn);
+    expect(sectionParams(sight(jan))).toEqual(sight(jan).params);
+    // never one of the weekly hymns, so it is genuinely unfamiliar
+    expect(WEEKLY_HYMNS.some((h) => h.id === sight(jan).params!.hymn)).toBe(false);
+  });
   it('compares latest benchmark with baseline', () => {
     const a1 = buildAssessment('baseline', '2026-12-20', {}, []);
-    a1.sections[0].result = { accuracy: 0.5, correct: 5, total: 10, attemptId: 'x', selfReported: false };
+    a1.sections.find((x) => x.id === 'bm-notes')!.result = { accuracy: 0.5, correct: 5, total: 10, attemptId: 'x', selfReported: false };
     a1.status = 'complete';
     const a2 = buildAssessment('monthly', '2027-01-31', {}, []);
-    a2.sections[0].result = { accuracy: 0.8, correct: 8, total: 10, attemptId: 'y', selfReported: false };
+    a2.sections.find((x) => x.id === 'bm-notes')!.result = { accuracy: 0.8, correct: 8, total: 10, attemptId: 'y', selfReported: false };
     a2.status = 'complete';
     expect(benchmarkSeries([a2, a1])['bm-notes'].map((p) => p.accuracy)).toEqual([0.5, 0.8]);
     expect(compareWithBaseline([a1, a2])[0].delta).toBeCloseTo(0.3);

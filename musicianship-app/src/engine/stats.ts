@@ -107,7 +107,7 @@ export function monthlyTrends(attempts: Attempt[], sessions: PracticeSession[], 
       t.s += a.accuracy * Math.max(1, a.total); t.n += Math.max(1, a.total);
     }
     const accuracyByTrack: Record<string, number | undefined> = {};
-    for (const tr of ['A', 'B', 'C', 'D', 'E']) accuracyByTrack[tr] = byTrack[tr] ? byTrack[tr].s / byTrack[tr].n : undefined;
+    for (const tr of ['A', 'B', 'C', 'D', 'E', 'F']) accuracyByTrack[tr] = byTrack[tr] ? byTrack[tr].s / byTrack[tr].n : undefined;
     return { month: mo, days, minutes, accuracyByTrack };
   });
 }

@@ -4,6 +4,7 @@ import { daysBetween } from '../lib/dates';
 import { getSkill, SKILLS, TRACK_IDS } from './curriculum';
 import type { ExerciseParams, ExerciseType } from '../exercises/types';
 import { randomId } from '../lib/rng';
+import { MONTHLY_HYMNS, hymnTitle } from '../exercises/gen-piano';
 
 export interface SectionDef {
   id: string;
@@ -18,6 +19,7 @@ export interface SectionDef {
 
 /** Standardised benchmark battery: fixed types and levels so results are comparable all year. */
 export const BENCHMARK: SectionDef[] = [
+  { id: 'bm-hymn', skillId: 'F.fourpart', label: 'Benchmark: four-part hymn reading', type: 'hymn-reading', level: 2, count: 1, params: { mode: 'major', meter: '4/4' }, benchmark: true },
   { id: 'bm-notes', skillId: 'A.ledger', label: 'Benchmark: note reading', type: 'note-id', level: 3, count: 10, params: { clef: 'mixed' }, benchmark: true },
   { id: 'bm-keys', skillId: 'A.keysig', label: 'Benchmark: key signatures', type: 'key-sig-id', level: 3, count: 6, benchmark: true },
   { id: 'bm-ivw', skillId: 'D.intervals', label: 'Benchmark: written intervals', type: 'interval-written', level: 3, count: 8, benchmark: true },
@@ -39,6 +41,7 @@ function currentSection(skillId: string, m: SkillMastery | undefined, count: num
 }
 
 export function sectionParams(sec: AssessmentSection): ExerciseParams | undefined {
+  if (sec.params) return sec.params;
   const bm = BENCHMARK.find((b) => b.id === sec.id);
   if (bm) return bm.params;
   try { return getSkill(sec.skillId).exercise.params; } catch { return undefined; }
@@ -65,6 +68,12 @@ export function buildAssessment(kind: AssessmentKind | 'baseline', date: string,
           .sort((a, b) => b.level - a.level || (b.lastPracticed ?? '').localeCompare(a.lastPracticed ?? ''));
         if (cands[0] && !sections.some((s) => s.skillId === cands[0].skillId && !s.benchmark)) sections.push(currentSection(cands[0].skillId, cands[0], tr === 'E' ? 1 : tr === 'B' ? 3 : 6));
       }
+      // Hymn playing: a fresh generated passage at your current level, and a real hymn you have never
+      // been assigned (a different one each month, gradually harder), read at sight from your hymnal.
+      const fp = mastery['F.fourpart'];
+      sections.push({ id: 'cur-hymn', skillId: 'F.fourpart', label: 'Four-part hymn reading at your current level', type: 'hymn-reading', level: fp?.level ?? 1, count: 1, benchmark: false });
+      const hymn = MONTHLY_HYMNS[(Number(date.slice(5, 7)) - 1) % MONTHLY_HYMNS.length];
+      sections.push({ id: 'hymn-sight', skillId: 'F.hymn', label: `Unfamiliar hymn: ${hymnTitle(hymn)}`, type: 'hymn-sight', level: hymn.tier, count: 1, params: { hymn: hymn.id }, benchmark: false });
       const eSkill = Object.values(mastery).filter((m) => getSkill(m.skillId).track === 'E' && getSkill(m.skillId).exercise.type === 'sight-singing' && m.stage >= 1).sort((a, b) => b.level - a.level)[0];
       sections.push({ id: 'cur-sight', skillId: eSkill?.skillId ?? 'E.stepwise', label: 'Sight-singing at your current level', type: 'sight-singing', level: eSkill?.level ?? 1, count: 1, benchmark: false });
       if (kind === 'quarterly' || kind === 'final') {

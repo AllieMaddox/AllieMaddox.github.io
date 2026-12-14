@@ -5,6 +5,7 @@ import { genIntervalWritten, genScaleBuild, genScaleId, genDegreeName, genCircle
 import { genRhythmTap, genRhythmDictation } from './gen-rhythm';
 import { genPitchDiscrimination, genIntervalAural, genChordAural, genInversionAural, genScaleDegreeAural, genProgressionAural, genMelodicMemory, genMelodicDictation, genErrorDetection } from './gen-aural';
 import { genSightSinging, genHarmonyPart, genIntervalProduction } from './gen-performance';
+import { genKeyboardGeography, genPianoScale, genHandIndependence, genPianoChords, genHymnReading, genHymnPractice, genHymnSight } from './gen-piano';
 
 type Generator = (level: number, params: ExerciseParams, rng: Rng) => ExerciseItem;
 
@@ -44,11 +45,18 @@ export const GENERATORS: Record<ExerciseType, Generator> = {
   unaccompanied: (l, p, r) => genSightSinging(l, p, r, 'unaccompanied'),
   'harmony-part': genHarmonyPart,
   'interval-production': genIntervalProduction,
+  'keyboard-geography': genKeyboardGeography,
+  'piano-scale': genPianoScale,
+  'hand-independence': genHandIndependence,
+  'piano-chords': genPianoChords,
+  'hymn-reading': genHymnReading,
+  'hymn-practice': genHymnPractice,
+  'hymn-sight': genHymnSight,
 };
 
 export interface TypeInfo {
   label: string;
-  track: 'A' | 'B' | 'C' | 'D' | 'E';
+  track: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
   /** items per set by default */
   defaultCount: number;
   needsAudio: boolean;
@@ -93,6 +101,13 @@ export const TYPE_INFO: Record<ExerciseType, TypeInfo> = {
   unaccompanied: { label: 'Unaccompanied singing', track: 'E', defaultCount: 2, needsAudio: true, needsSinging: true, settings: ['fifths', 'mode', 'meter', 'measures'] },
   'harmony-part': { label: 'Harmony part', track: 'E', defaultCount: 1, needsAudio: true, needsSinging: true, settings: ['fifths', 'meter', 'singPart', 'bpm'] },
   'interval-production': { label: 'Interval production (sing)', track: 'C', defaultCount: 8, needsAudio: true, needsSinging: true, settings: ['intervals'] },
+  'keyboard-geography': { label: 'Keyboard geography', track: 'F', defaultCount: 4, needsAudio: false, needsSinging: false, settings: ['clef', 'fifths'] },
+  'piano-scale': { label: 'Scale fingering', track: 'F', defaultCount: 3, needsAudio: false, needsSinging: false, settings: ['fifths'] },
+  'hand-independence': { label: 'Hand independence', track: 'F', defaultCount: 2, needsAudio: false, needsSinging: false, settings: ['fifths', 'mode', 'meter'] },
+  'piano-chords': { label: 'Chord inversions at the keyboard', track: 'F', defaultCount: 3, needsAudio: false, needsSinging: false, settings: ['fifths', 'mode'] },
+  'hymn-reading': { label: 'Four-part hymn reading', track: 'F', defaultCount: 2, needsAudio: false, needsSinging: false, settings: ['fifths', 'mode', 'meter', 'variant'] },
+  'hymn-practice': { label: 'Hymn practice (your hymnal)', track: 'F', defaultCount: 1, needsAudio: false, needsSinging: false, settings: [] },
+  'hymn-sight': { label: 'Unfamiliar hymn (your hymnal)', track: 'F', defaultCount: 1, needsAudio: false, needsSinging: false, settings: [] },
 };
 
 export function generateItem(cfg: ExerciseConfig, rng: Rng): ExerciseItem {

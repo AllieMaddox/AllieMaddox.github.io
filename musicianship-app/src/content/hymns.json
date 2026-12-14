@@ -1,0 +1,460 @@
+{
+ "note": "Public-domain hymn tunes with a public-domain text commonly sung to them. The app only names each hymn: play it from your own hymnal. Harmonisations, keys and rhythms differ between hymnals; difficulty tiers are approximate. Free public-domain scores: hymnary.org, the Open Hymnal Project, CPDL and IMSLP.",
+ "tiers": {
+  "1": "Mostly quarter and half notes, simple harmony",
+  "2": "More movement in the inner parts, longer stanzas or more accidentals",
+  "3": "Dotted rhythms, refrains, repeats or wider ranges"
+ },
+ "weekly": [
+  {
+   "id": "old-hundredth",
+   "tune": "Old Hundredth",
+   "text": "All people that on earth do dwell",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "st-anne",
+   "tune": "St. Anne",
+   "text": "O God, our help in ages past",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "dundee",
+   "tune": "Dundee",
+   "text": "God moves in a mysterious way",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "dennis",
+   "tune": "Dennis",
+   "text": "Blest be the tie that binds",
+   "meter": "SM (6.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "federal-street",
+   "tune": "Federal Street",
+   "text": "Jesus, and shall it ever be",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "hursley",
+   "tune": "Hursley",
+   "text": "Sun of my soul, thou Savior dear",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "st-agnes",
+   "tune": "St. Agnes",
+   "text": "Jesus, the very thought of thee",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "hamburg",
+   "tune": "Hamburg",
+   "text": "When I survey the wondrous cross",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "arlington",
+   "tune": "Arlington",
+   "text": "Am I a soldier of the cross",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "woodworth",
+   "tune": "Woodworth",
+   "text": "Just as I am, without one plea",
+   "meter": "8.8.8.6",
+   "tier": 1
+  },
+  {
+   "id": "truro",
+   "tune": "Truro",
+   "text": "Lift up your heads, ye mighty gates",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "duke-street",
+   "tune": "Duke Street",
+   "text": "Jesus shall reign where'er the sun",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "maitland",
+   "tune": "Maitland",
+   "text": "Must Jesus bear the cross alone",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "rockingham",
+   "tune": "Rockingham",
+   "text": "When I survey the wondrous cross",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "st-thomas",
+   "tune": "St. Thomas",
+   "text": "I love thy kingdom, Lord",
+   "meter": "SM (6.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "bethany",
+   "tune": "Bethany",
+   "text": "Nearer, my God, to thee",
+   "meter": "6.4.6.4.6.6.4",
+   "tier": 1
+  },
+  {
+   "id": "eventide",
+   "tune": "Eventide",
+   "text": "Abide with me",
+   "meter": "10.10.10.10",
+   "tier": 1
+  },
+  {
+   "id": "stuttgart",
+   "tune": "Stuttgart",
+   "text": "Come, thou long-expected Jesus",
+   "meter": "8.7.8.7",
+   "tier": 1
+  },
+  {
+   "id": "rathbun",
+   "tune": "Rathbun",
+   "text": "In the cross of Christ I glory",
+   "meter": "8.7.8.7",
+   "tier": 1
+  },
+  {
+   "id": "azmon",
+   "tune": "Azmon",
+   "text": "O for a thousand tongues to sing",
+   "meter": "CM (8.6.8.6)",
+   "tier": 2
+  },
+  {
+   "id": "hendon",
+   "tune": "Hendon",
+   "text": "Take my life, and let it be",
+   "meter": "7.7.7.7",
+   "tier": 2
+  },
+  {
+   "id": "olivet",
+   "tune": "Olivet",
+   "text": "My faith looks up to thee",
+   "meter": "6.6.4.6.6.6.4",
+   "tier": 2
+  },
+  {
+   "id": "dix",
+   "tune": "Dix",
+   "text": "For the beauty of the earth",
+   "meter": "7.7.7.7.7.7",
+   "tier": 2
+  },
+  {
+   "id": "toplady",
+   "tune": "Toplady",
+   "text": "Rock of Ages, cleft for me",
+   "meter": "7.7.7.7.7.7",
+   "tier": 2
+  },
+  {
+   "id": "italian-hymn",
+   "tune": "Italian Hymn",
+   "text": "Come, thou almighty King",
+   "meter": "6.6.4.6.6.6.4",
+   "tier": 2
+  },
+  {
+   "id": "coronation",
+   "tune": "Coronation",
+   "text": "All hail the power of Jesus' name",
+   "meter": "CM (8.6.8.6)",
+   "tier": 2
+  },
+  {
+   "id": "aurelia",
+   "tune": "Aurelia",
+   "text": "The Church's one foundation",
+   "meter": "7.6.7.6 D",
+   "tier": 2
+  },
+  {
+   "id": "st-catherine",
+   "tune": "St. Catherine",
+   "text": "Faith of our fathers",
+   "meter": "8.8.8.8.8.8",
+   "tier": 2
+  },
+  {
+   "id": "melita",
+   "tune": "Melita",
+   "text": "Eternal Father, strong to save",
+   "meter": "8.8.8.8.8.8",
+   "tier": 2
+  },
+  {
+   "id": "webb",
+   "tune": "Webb",
+   "text": "Stand up, stand up for Jesus",
+   "meter": "7.6.7.6 D",
+   "tier": 2
+  },
+  {
+   "id": "st-theodulph",
+   "tune": "St. Theodulph",
+   "text": "All glory, laud and honor",
+   "meter": "7.6.7.6 D",
+   "tier": 2
+  },
+  {
+   "id": "martyn",
+   "tune": "Martyn",
+   "text": "Jesus, lover of my soul",
+   "meter": "7.7.7.7 D",
+   "tier": 2
+  },
+  {
+   "id": "converse",
+   "tune": "Converse",
+   "text": "What a friend we have in Jesus",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "beecher",
+   "tune": "Beecher",
+   "text": "Love divine, all loves excelling",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "austrian-hymn",
+   "tune": "Austrian Hymn",
+   "text": "Glorious things of thee are spoken",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "holy-manna",
+   "tune": "Holy Manna",
+   "text": "Brethren, we have met to worship",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "hymn-to-joy",
+   "tune": "Hymn to Joy",
+   "text": "Joyful, joyful, we adore thee",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "nettleton",
+   "tune": "Nettleton",
+   "text": "Come, thou fount of every blessing",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "hyfrydol",
+   "tune": "Hyfrydol",
+   "text": "Alleluia! sing to Jesus",
+   "meter": "8.7.8.7 D",
+   "tier": 2
+  },
+  {
+   "id": "st-denio",
+   "tune": "St. Denio",
+   "text": "Immortal, invisible, God only wise",
+   "meter": "11.11.11.11",
+   "tier": 2
+  },
+  {
+   "id": "lyons",
+   "tune": "Lyons",
+   "text": "O worship the King, all glorious above",
+   "meter": "10.10.11.11",
+   "tier": 2
+  },
+  {
+   "id": "darwall-s-148th",
+   "tune": "Darwall's 148th",
+   "text": "Rejoice, the Lord is King",
+   "meter": "6.6.6.6.8.8",
+   "tier": 2
+  },
+  {
+   "id": "laudes-domini",
+   "tune": "Laudes Domini",
+   "text": "When morning gilds the skies",
+   "meter": "6.6.6 D",
+   "tier": 2
+  },
+  {
+   "id": "diademata",
+   "tune": "Diademata",
+   "text": "Crown him with many crowns",
+   "meter": "SMD (6.6.8.6 D)",
+   "tier": 2
+  },
+  {
+   "id": "nun-danket",
+   "tune": "Nun danket",
+   "text": "Now thank we all our God",
+   "meter": "6.7.6.7.6.6.6.6",
+   "tier": 3
+  },
+  {
+   "id": "lobe-den-herren",
+   "tune": "Lobe den Herren",
+   "text": "Praise to the Lord, the Almighty",
+   "meter": "14.14.4.7.8",
+   "tier": 3
+  },
+  {
+   "id": "kremser",
+   "tune": "Kremser",
+   "text": "We gather together",
+   "meter": "12.11.12.11",
+   "tier": 3
+  },
+  {
+   "id": "nicaea",
+   "tune": "Nicaea",
+   "text": "Holy, holy, holy! Lord God Almighty",
+   "meter": "11.12.12.10",
+   "tier": 3
+  },
+  {
+   "id": "ein-feste-burg",
+   "tune": "Ein feste Burg",
+   "text": "A mighty fortress is our God",
+   "meter": "8.7.8.7.6.6.6.6.7",
+   "tier": 3
+  },
+  {
+   "id": "mendelssohn",
+   "tune": "Mendelssohn",
+   "text": "Hark! the herald angels sing",
+   "meter": "7.7.7.7 D with refrain",
+   "tier": 3
+  },
+  {
+   "id": "antioch",
+   "tune": "Antioch",
+   "text": "Joy to the world",
+   "meter": "CM with repeats",
+   "tier": 3
+  },
+  {
+   "id": "adeste-fideles",
+   "tune": "Adeste Fideles",
+   "text": "O come, all ye faithful",
+   "meter": "Irregular with refrain",
+   "tier": 3
+  }
+ ],
+ "monthly": [
+  {
+   "id": "tallis-canon",
+   "tune": "Tallis' Canon",
+   "text": "All praise to thee, my God, this night",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "st-flavian",
+   "tune": "St. Flavian",
+   "text": "Lord, who throughout these forty days",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "st-peter",
+   "tune": "St. Peter",
+   "text": "In Christ there is no east or west",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "wareham",
+   "tune": "Wareham",
+   "text": "Great God, we sing that mighty hand",
+   "meter": "LM (8.8.8.8)",
+   "tier": 1
+  },
+  {
+   "id": "winchester-old",
+   "tune": "Winchester Old",
+   "text": "While shepherds watched their flocks by night",
+   "meter": "CM (8.6.8.6)",
+   "tier": 1
+  },
+  {
+   "id": "morecambe",
+   "tune": "Morecambe",
+   "text": "Spirit of God, descend upon my heart",
+   "meter": "10.10.10.10",
+   "tier": 2
+  },
+  {
+   "id": "llanfair",
+   "tune": "Llanfair",
+   "text": "Hail the day that sees him rise",
+   "meter": "7.7.7.7 with alleluias",
+   "tier": 2
+  },
+  {
+   "id": "st-george-s-windsor",
+   "tune": "St. George's Windsor",
+   "text": "Come, ye thankful people, come",
+   "meter": "7.7.7.7 D",
+   "tier": 2
+  },
+  {
+   "id": "lancashire",
+   "tune": "Lancashire",
+   "text": "Lead on, O King eternal",
+   "meter": "7.6.7.6 D",
+   "tier": 2
+  },
+  {
+   "id": "regent-square",
+   "tune": "Regent Square",
+   "text": "Angels from the realms of glory",
+   "meter": "8.7.8.7.8.7",
+   "tier": 2
+  },
+  {
+   "id": "hanover",
+   "tune": "Hanover",
+   "text": "Ye servants of God, your Master proclaim",
+   "meter": "10.10.11.11",
+   "tier": 2
+  },
+  {
+   "id": "cwm-rhondda",
+   "tune": "Cwm Rhondda",
+   "text": "Guide me, O thou great Jehovah",
+   "meter": "8.7.8.7.8.7.7",
+   "tier": 3
+  }
+ ]
+}
