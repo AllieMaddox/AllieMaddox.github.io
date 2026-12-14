@@ -1,0 +1,34 @@
+{
+  "note": "VoiceNerd features are listed as described in the project brief. Deep links, APIs and result sync are NOT assumed; results are entered manually. Feature names and difficulty settings should be checked against the current VoiceNerd build.",
+  "features": {
+    "virtual-piano": {
+      "name": "Virtual piano",
+      "use": "Reference pitches when no physical piano is available.",
+      "instructions": "Open VoiceNerd's virtual piano. Play the starting pitch (or do) for today's exercise, sing it back, then close the piano before you start reading — the goal is independence from the keyboard."
+    },
+    "pitch-matching": {
+      "name": "Pitch matching",
+      "use": "Objective pitch-matching feedback.",
+      "instructions": "Run one VoiceNerd pitch-matching set at the difficulty noted below. Sing each target, then hold it steady for two seconds.",
+      "record": ["accuracy", "difficulty", "questions", "minutes", "notes"]
+    },
+    "interval-training": {
+      "name": "Interval training",
+      "use": "Interval recognition and singing with the assigned interval set.",
+      "instructions": "Run a VoiceNerd interval exercise restricted to the assigned interval set (below). Then apply the same intervals: find them in today's notation and sing them from the page.",
+      "record": ["accuracy", "difficulty", "questions", "minutes", "notes"]
+    },
+    "melodic-memory": {
+      "name": "Melodic memory",
+      "use": "Hold and reproduce short melodies.",
+      "instructions": "Complete one VoiceNerd melodic-memory set. After each melody, sing it back once in solfège before answering.",
+      "record": ["accuracy", "difficulty", "questions", "minutes", "notes"]
+    },
+    "voice-lab": {
+      "name": "Voice Lab pitch visualisation",
+      "use": "See your pitch over a whole phrase to check drift.",
+      "instructions": "Sing today's melody into VoiceNerd Voice Lab. Watch whether your final do lands where your first do did, and where half steps were wide or narrow.",
+      "record": ["accuracy", "minutes", "notes"]
+    }
+  }
+}
