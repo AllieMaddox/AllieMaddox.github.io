@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Day</title>
-<meta name="description" content="A personal daily dashboard: weather, a smart briefing, tasks, habits, water and more.">
+<meta name="description" content="A personal daily dashboard: weather, a smart briefing, tasks and more.">
 <meta name="theme-color" content="#fcfaf8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#211b20" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -414,10 +414,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
       </form>
     </section>
 
-    <section class="tile ring-tile" id="waterTile" style="animation-delay:.25s"></section>
-    <section class="tile ring-tile" id="yearTile" style="animation-delay:.28s"></section>
-
-    <section class="tile span2" id="habitsTile" style="animation-delay:.32s"></section>
 
     <a class="tile link-tile" href="quilt.html" id="quiltTile" style="animation-delay:.36s"></a>
     <a class="tile link-tile" href="millie.html" id="choreTile" style="animation-delay:.38s"></a>
@@ -453,10 +449,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     </div>
     <div class="field"><span>Countdown</span>
       <div class="row2"><input id="setCountName" type="text" maxlength="24" placeholder="Name"><input id="setCountDate" type="date"></div>
-    </div>
-    <label class="field"><span>Water goal (glasses)</span><input id="setWater" type="number" min="1" max="20" inputmode="numeric"></label>
-    <div class="field"><span>Habits</span>
-      <div style="display:grid;gap:8px"><input id="setH0" type="text" maxlength="20"><input id="setH1" type="text" maxlength="20"><input id="setH2" type="text" maxlength="20"></div>
     </div>
   </div>
 </div>
@@ -853,11 +845,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     if (left) items.push(['check', 't-green', plural(left, 'task') + ' left today' + (S.focus.text ? '. Focus: ' + S.focus.text : '') + '.']);
     else if (S.tasks.length) items.push(['check', 't-green', 'Every task is done. Look at you!']);
 
-    var h = now.getHours() + now.getMinutes() / 60;
-    var expected = Math.floor(S.waterGoal * Math.max(0, Math.min(1, (h - 8) / 12)));
-    if (S.water.n >= S.waterGoal) items.push(['drop', 't-blue', 'Water goal hit — ' + S.water.n + ' glasses.']);
-    else if (expected - S.water.n >= 2) items.push(['drop', 't-blue', "You're " + (expected - S.water.n) + ' glasses behind on water. Have one now?']);
-
     var q = quiltState();
     if (q.before && q.startsIn <= 60) items.push(['patch', 't-coral', 'Your No-Spend Quilt starts in ' + plural(q.startsIn, 'day') + '.']);
     else if (!q.before && !q.after && !q.sewnToday && now.getHours() >= 17) items.push(['patch', 't-coral', "No patch sewn yet today. Was it a no-spend day?"]);
@@ -927,60 +914,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
       '<circle class="val" cx="50" cy="50" r="44" stroke="' + color + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - Math.min(1, frac))).toFixed(1) + '"/></svg>' +
       '<div class="ring-center">' + center + '</div></div>';
   }
-  function renderWater() {
-    var n = S.water.n, g = S.waterGoal;
-    $('waterTile').innerHTML = '<p class="label">' + ico('drop', ' style="color:var(--blue)"') + 'Water</p>' +
-      ring(n / g, 'var(--blue)', '<b>' + n + '</b><small>of ' + g + ' glasses</small>', n >= g) +
-      '<div class="water-btns"><button class="minus" id="wMinus" aria-label="Remove a glass">−</button><button class="plus" id="wPlus">+ Glass</button></div>';
-    $('wPlus').onclick = function () {
-      S.water.n++; save(); renderWater(); renderBrief(); buzz(12);
-      if (S.water.n === S.waterGoal) toast('Water goal reached!');
-    };
-    $('wMinus').onclick = function () { if (S.water.n > 0) { S.water.n--; save(); renderWater(); renderBrief(); } };
-  }
-  function renderYear() {
-    var now = new Date(), y = now.getFullYear();
-    var a = new Date(y, 0, 1), b = new Date(y + 1, 0, 1);
-    var f = (now - a) / (b - a), left = daysBetween(now, b) - 1;
-    var wk = Math.ceil((daysBetween(a, now) + a.getDay() + 1) / 7);
-    $('yearTile').innerHTML = '<p class="label">' + ico('star', ' style="color:var(--gold)"') + y + '</p>' +
-      ring(f, 'var(--gold)', '<b>' + Math.floor(f * 100) + '%</b><small>of the year</small>') +
-      '<p class="ring-cap">' + plural(left, 'day') + ' left · week ' + wk + '</p>';
-  }
-
-  // ---------- habits ----------
-  var HCOLORS = ['var(--accent)', 'var(--green)', 'var(--plum)'];
-  function weekDays() {
-    var t = startOfDay(new Date()), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
-    var out = []; for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); out.push(d); }
-    return out;
-  }
-  function habitStreak(h) {
-    var d = startOfDay(new Date()), n = 0;
-    if (!h.days[dayKey(d)]) d.setDate(d.getDate() - 1);
-    while (h.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
-    return n;
-  }
-  function renderHabits() {
-    var wd = weekDays(), letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    var doneToday = S.habits.filter(function (h) { return h.days[TODAY]; }).length;
-    $('habitsTile').innerHTML = '<p class="label">Habits this week <span class="pill">' + doneToday + ' of 3 today</span></p>' +
-      S.habits.map(function (h, hi) {
-        var s = habitStreak(h);
-        return '<div class="habit" style="--hc:' + HCOLORS[hi] + '"><span class="habit-name">' + esc(h.name) + '</span><span class="habit-streak">' + (s ? s + '-day streak' : '') + '</span>' +
-          '<div class="dots">' + wd.map(function (d, i) {
-            var k = dayKey(d), fut = k > TODAY;
-            return '<button class="dot' + (h.days[k] ? ' on' : '') + (k === TODAY ? ' today' : '') + '" data-h="' + hi + '" data-k="' + k + '"' + (fut ? ' disabled' : '') + ' aria-label="' + esc(h.name) + ' ' + d.toLocaleDateString([], { weekday: 'long' }) + '">' + letters[i] + '</button>';
-          }).join('') + '</div></div>';
-      }).join('');
-  }
-  $('habitsTile').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.dot'); if (!b || b.disabled) return;
-    var h = S.habits[+b.dataset.h], k = b.dataset.k;
-    if (h.days[k]) delete h.days[k]; else { h.days[k] = 1; buzz(12); }
-    save(); renderHabits();
-  });
-
   // ---------- link tiles ----------
   function renderQuilt() {
     var q = quiltState();
@@ -1050,8 +983,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     $('setCountName').value = S.countdown ? S.countdown.name : '';
     $('setCountName').placeholder = c.name;
     $('setCountDate').value = S.countdown ? S.countdown.date : '';
-    $('setWater').value = S.waterGoal;
-    for (var i = 0; i < 3; i++) $('setH' + i).value = S.habits[i].name;
     $('sheet').classList.add('open');
   }
   function closeSheet() { $('sheet').classList.remove('open'); }
@@ -1066,17 +997,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   }
   $('setCountName').addEventListener('input', saveCountdown);
   $('setCountDate').addEventListener('change', saveCountdown);
-  $('setWater').addEventListener('input', function () { var v = Math.max(1, Math.min(20, parseInt(this.value, 10) || 8)); S.waterGoal = v; save(); renderWater(); renderBrief(); });
-  [0, 1, 2].forEach(function (i) {
-    $('setH' + i).addEventListener('input', function () { S.habits[i].name = this.value.trim() || 'Habit ' + (i + 1); save(); renderHabits(); });
-  });
   $('useLoc').onclick = locate;
   wireCitySearch($('setCity'), $('setResults'));
 
   // ---------- run ----------
   function renderAll() {
     renderClock(); paintBackground(); renderWeather(); renderHeadline(); renderBrief();
-    renderTasks(); renderWater(); renderYear(); renderHabits(); renderQuilt(); renderChores(); renderCountdown();
+    renderTasks(); renderQuilt(); renderChores(); renderCountdown();
   }
   $('focus').value = S.focus.text || '';
   $('notes').value = S.notes || '';
