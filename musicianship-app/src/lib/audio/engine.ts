@@ -20,24 +20,39 @@ export function audioSupported(): boolean {
 
 export async function unlockAudio(): Promise<AudioContext | null> {
   if (!audioSupported()) return null;
+  // Everything up to the first await runs inside the tap: iOS only starts audio there.
   if (!ctx) {
+    try {
+      // Ask for media playback (not ambient) so the ring/silent switch does not mute it, where supported.
+      const nav = navigator as unknown as { audioSession?: { type: string } };
+      if (nav.audioSession) nav.audioSession.type = 'playback';
+    } catch { /* ignore */ }
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new AC({ latencyHint: 'interactive' });
     master = ctx.createGain();
     master.gain.value = 0.8;
     const comp = ctx.createDynamicsCompressor();
     master.connect(comp).connect(ctx.destination);
-    try {
-      const nav = navigator as unknown as { audioSession?: { type: string } };
-      if (nav.audioSession) nav.audioSession.type = 'playback';
-    } catch { /* ignore */ }
   }
+  const resumed = ctx.state !== 'running' ? ctx.resume().catch(() => undefined) : Promise.resolve();
+  try {
+    // A silent buffer played during the tap fully unlocks Web Audio on older iOS versions.
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch { /* ignore */ }
   if (!unlockedHtmlAudio) {
     unlockedHtmlAudio = true;
-    try { const el = new Audio(SILENT_WAV); el.setAttribute('playsinline', ''); await el.play().catch(() => undefined); } catch { /* ignore */ }
+    try { const el = new Audio(SILENT_WAV); el.setAttribute('playsinline', ''); void el.play().catch(() => undefined); } catch { /* ignore */ }
   }
-  if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
+  await resumed;
   return ctx;
+}
+
+/** True when sound can actually be heard (the browser has not blocked or suspended it). */
+export function audioRunning(): boolean {
+  return ctx?.state === 'running';
 }
 
 export function getAudioContext(): AudioContext | null {
