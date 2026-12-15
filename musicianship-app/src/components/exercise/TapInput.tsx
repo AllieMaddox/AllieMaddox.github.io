@@ -16,6 +16,7 @@ export function TapInput({ input, answered, onSubmit, onRetry }: InputProps<'tap
   const [phase, setPhase] = useState<'ready' | 'countin' | 'tapping' | 'done'>('ready');
   const [taps, setTaps] = useState<number[]>([]);
   const [beat, setBeat] = useState(-1);
+  const [blocked, setBlocked] = useState(false);
   const downbeat = useRef(0);
   const tapsRef = useRef<number[]>([]);
   const timers = useRef<number[]>([]);
@@ -29,6 +30,9 @@ export function TapInput({ input, answered, onSubmit, onRetry }: InputProps<'tap
   const start = async () => {
     const c = await unlockAudio();
     if (!c) return;
+    // Without sound there is no count-in to tap against: say so instead of running silently.
+    if (c.state !== 'running') { setBlocked(true); return; }
+    setBlocked(false);
     const bt = input.beatUnitTicks;
     const countIn = input.countInBeats * bt;
     const clicks: AudioClip['clicks'] = [];
@@ -95,6 +99,7 @@ export function TapInput({ input, answered, onSubmit, onRetry }: InputProps<'tap
           </>
         )}
       </div>
+      {blocked && <p role="alert" className="text-sm text-bad">No sound: your browser has blocked audio. Turn the volume up, check that sound isn’t going to Bluetooth, then reload the page and try again.</p>}
       <p className="text-xs text-muted">Tap on screen, or press Space / any key on a keyboard. {data.settings.tapLatencyMs ? `Latency compensation: ${data.settings.tapLatencyMs} ms.` : 'Calibrate tap latency in Settings for tighter timing.'} Retries count as additional attempts.</p>
     </div>
   );
