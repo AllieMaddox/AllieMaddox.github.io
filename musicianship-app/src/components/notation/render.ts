@@ -58,7 +58,9 @@ export function renderNotation(el: HTMLElement, spec: NotationSpec, opts: Render
   if (cur.length) lines.push(cur);
 
   const lineHeight = staves.length * staffGap + 24;
-  const height = lines.length * lineHeight + 20;
+  // Segno and coda marks are drawn well above the staff; leave room so they are not cut off.
+  const topPad = staves.some((s) => s.measures.some((m) => m?.repetition)) ? 40 : 10;
+  const height = lines.length * lineHeight + 10 + topPad;
   const renderer = new Renderer(el as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(width * scale, height * scale);
   const ctx = renderer.getContext() as RenderContext;
@@ -73,7 +75,7 @@ export function renderNotation(el: HTMLElement, spec: NotationSpec, opts: Render
   const pendingTies: { first: StaveNote | null; last: StaveNote | null }[] = [];
 
   lines.forEach((line, li) => {
-    const y0 = 10 + li * lineHeight;
+    const y0 = topPad + li * lineHeight;
     const lineMeasureWidths = line.map((mi) => estimateMeasureWidth(staves.map((s) => s.measures[mi]).filter(Boolean), mi === line[0] ? startExtras + (mi === 0 && !spec.free ? 26 : 0) : 0));
     const total = lineMeasureWidths.reduce((a, b) => a + b, 0);
     const avail = width - 20;
