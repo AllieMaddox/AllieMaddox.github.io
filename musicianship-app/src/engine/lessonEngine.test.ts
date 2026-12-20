@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyHymnPrefs, generateLesson, rankCandidates, type LessonInput } from './lessonEngine';
+import { applyHymnPrefs, generateLesson, rankCandidates, weeklyHymn, type LessonInput } from './lessonEngine';
 import { DEFAULT_THRESHOLDS, type SkillMastery, PRACTICE_MODES } from '../db/schema';
 import { SKILLS, getSkill } from './curriculum';
 import { emptyMastery } from './mastery';
@@ -57,7 +57,7 @@ describe('lesson engine', () => {
   it('builds all four modes with sensible durations', () => {
     const l = generateLesson(input());
     const sum = (m: string) => l.modes[m as 'studio'].reduce((s, a) => s + a.minutes, 0);
-    expect(sum('studio')).toBe(30);
+    expect(sum('studio')).toBe(42);
     expect(sum('travel')).toBe(15);
     expect(sum('minimum')).toBe(5);
     expect(sum('silent')).toBeLessThanOrEqual(15);
@@ -82,15 +82,13 @@ describe('lesson engine', () => {
     }
   });
 
-  it('redistributes studio time toward the weakest track', () => {
-    const m: Record<string, SkillMastery> = {
-      'C.pitchdisc': mk('C.pitchdisc', { stage: 2, history: [{ date: '2027-01-01', acc: 0.4, n: 10, level: 1, source: 'auto', assisted: false, attemptId: 'x' }] }),
-      'B.pulse': mk('B.pulse', { stage: 2, history: [{ date: '2027-01-01', acc: 0.95, n: 10, level: 1, source: 'auto', assisted: false, attemptId: 'y' }] }),
-    };
-    const l = generateLesson(input(m));
-    const ear = l.modes.studio.filter((a) => a.block === 'ear').reduce((s, a) => s + a.minutes, 0);
-    expect(ear).toBeGreaterThan(5); // base ear block is 5 minutes
-    expect(l.modes.studio.reduce((s, a) => s + a.minutes, 0)).toBe(30);
+  it('keeps external work unscored and protects hymn and sight-reading time', () => {
+    const l = generateLesson(input());
+    expect(l.modes.studio.map((a) => a.minutes)).toEqual([20, 15, 5, 2]);
+    expect(l.modes.studio[0].title).toBe('Playground Sessions');
+    expect(l.modes.studio[0].exercise).toBeUndefined();
+    expect(l.modes.studio[0].skillId).toBeUndefined();
+    expect(l.modes.studio[2].exercise?.type).toBe('hymn-reading');
   });
 
   it('puts piano first: the primary skill and the weekly hymn lead the plan', () => {
@@ -130,6 +128,13 @@ describe('lesson engine', () => {
     const patched = applyHymnPrefs(plain, prefs);
     expect(hymn(patched).exercise!.params!.step).toBe(7);
     expect(patched.modes.studio.filter((a) => a.block !== 'hymn')).toEqual(plain.modes.studio.filter((a) => a.block !== 'hymn'));
+  });
+
+  it('has a score link for each of the 52 weekly hymns, including the final challenge day', () => {
+    const weeks = Array.from({ length: 52 }, (_, i) => weeklyHymn(i * 7 + 1));
+    expect(new Set(weeks.map((x) => x.hymn.id)).size).toBe(52);
+    for (const { hymn } of weeks) expect(hymn.scoreUrl).toMatch(/^https:\/\/hymnary\.org\/tune\//);
+    expect(weeklyHymn(365).week).toBe(52);
   });
 
   it('marks assessment days', () => {

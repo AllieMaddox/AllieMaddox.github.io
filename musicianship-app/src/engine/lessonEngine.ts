@@ -19,7 +19,7 @@ export const PRIORITY_TRACK: TrackId = 'F';
 /** Practised through the weekly hymn block, not picked as a daily skill. */
 export const HYMN_SKILL = 'F.hymn';
 
-export const ENGINE_VERSION = 3;
+export const ENGINE_VERSION = 4;
 
 export interface LessonInput {
   date: string;
@@ -146,7 +146,7 @@ interface BlockPlan { block: Assignment['block']; track: TrackId | 'review' | 'd
 
 // Piano and the weekly hymn lead every mode with a keyboard; travel studies the hymn away from it.
 const PLANS: Record<PracticeMode, BlockPlan[]> = {
-  studio: [{ block: 'piano', track: 'F', minutes: 10 }, { block: 'hymn', track: 'F', minutes: 6 }, { block: 'ear', track: 'C', minutes: 5 }, { block: 'notation', track: 'A', minutes: 4 }, { block: 'rhythm', track: 'B', minutes: 3 }, { block: 'doc', track: 'doc', minutes: 2 }],
+  studio: [],
   travel: [{ block: 'hymn', track: 'F', minutes: 3 }, { block: 'ear', track: 'C', minutes: 4 }, { block: 'notation', track: 'A', minutes: 3 }, { block: 'rhythm', track: 'B', minutes: 2 }, { block: 'sight', track: 'E', minutes: 2 }, { block: 'doc', track: 'doc', minutes: 1 }],
   minimum: [],
   silent: [{ block: 'piano', track: 'F', minutes: 3 }, { block: 'hymn', track: 'F', minutes: 3 }, { block: 'ear', track: 'C', minutes: 2 }, { block: 'notation', track: 'A', minutes: 2 }, { block: 'rhythm', track: 'B', minutes: 2 }],
@@ -156,7 +156,7 @@ const BLOCK_TITLE: Record<string, string> = { piano: 'Piano', hymn: 'Hymn of the
 
 /** This week's hymn and today's step (7-day cycle through the challenge; 52 hymns, easiest first). */
 export function weeklyHymn(day: number | null): { hymn: (typeof WEEKLY_HYMNS)[number]; week: number; step: number } {
-  const d = Math.max(1, day ?? 1);
+  const d = Math.min(WEEKLY_HYMNS.length * 7, Math.max(1, day ?? 1));
   const week = Math.floor((d - 1) / 7);
   return { hymn: WEEKLY_HYMNS[week % WEEKLY_HYMNS.length], week: week + 1, step: (d - 1) % 7 };
 }
@@ -230,15 +230,6 @@ export function generateLesson(input: LessonInput): Lesson {
   const chosenIds = new Set(chosen.map((c) => c.skill.id));
   const reviews = ranked.filter((c) => c.due && !chosenIds.has(c.skill.id)).slice(0, 3);
 
-  // Adaptive redistribution: weakest measured track gets +2 minutes from the strongest.
-  const accOf = (tr: TrackId) => perTrack.get(tr)?.recentAcc;
-  const measured = (['F', 'C', 'A', 'B'] as TrackId[]).filter((tr) => accOf(tr) !== undefined);
-  let weakest: TrackId | undefined, strongest: TrackId | undefined;
-  if (measured.length >= 2) {
-    weakest = [...measured].sort((a, b) => accOf(a)! - accOf(b)!)[0];
-    strongest = [...measured].sort((a, b) => accOf(b)! - accOf(a)!)[0];
-    if (weakest === strongest || accOf(strongest)! - accOf(weakest)! < 0.1) { weakest = undefined; strongest = undefined; }
-  }
   const allocation: Record<string, number> = {};
 
   const modes = {} as Record<PracticeMode, Assignment[]>;
@@ -246,6 +237,17 @@ export function generateLesson(input: LessonInput): Lesson {
     const list: Assignment[] = [];
     let seq = 0;
     const id = (b: string) => `${date}-${mode}-${b}-${seq++}`;
+    if (mode === 'studio') {
+      list.push({ id: `${date}-studio-playground`, block: 'piano', title: 'Playground Sessions', minutes: 20, reason: 'Continue your next lesson in order. Focus on reading notation, rhythm and playing both hands; repeat difficult passages before advancing.', online: true });
+      const hymn = hymnAssignment(id('hymn'), day, 15, input.mastery[HYMN_SKILL]?.level ?? 1, input.hymn, mode);
+      list.push(hymn);
+      const reading = getSkill('F.fourpart');
+      const level = Math.max(reading.minLevel, Math.min(reading.maxLevel, input.mastery[reading.id]?.level ?? reading.minLevel));
+      list.push({ id: id('sight'), block: 'sight', skillId: reading.id, title: 'Fresh sheet-music sight-reading', minutes: 5, reason: 'Read new notation once without stopping; start with melody and bass if four parts are not yet comfortable.', exercise: { type: 'hymn-reading', level, params: { variant: 'read-ahead' }, count: 2 }, silent: true });
+      list.push({ id: id('doc'), block: 'doc', title: 'Document today', minutes: 2, reason: 'Record a clip or note a breakthrough and what to work on tomorrow.' });
+      modes[mode] = list;
+      continue;
+    }
     if (mode === 'minimum') {
       const p = primaryC;
       list.push({ id: id('primary'), block: 'primary', skillId: p.skill.id, title: `${p.skill.name}`, minutes: 3, reason: `Highest priority today. ${p.reason}`, exercise: exerciseFor(p.skill, p.m, 3, input) });
@@ -254,15 +256,8 @@ export function generateLesson(input: LessonInput): Lesson {
       continue;
     }
     const plan = PLANS[mode].map((b) => ({ ...b }));
-    // Studio: every third day, sight-singing/audiation (which trains hearing the parts) takes the ear slot.
-    if (mode === 'studio' && (day ?? 1) % 3 === 0) { const e = plan.find((b) => b.block === 'ear')!; e.block = 'sight'; e.track = 'E'; }
-    if (mode === 'studio' && weakest && strongest) {
-      const w = plan.find((b) => b.track === weakest && b.block !== 'hymn'), s = plan.find((b) => b.track === strongest && b.block !== 'hymn');
-      const give = s ? Math.min(2, s.minutes - 2) : 0;
-      if (w && s && give > 0) { w.minutes += give; s.minutes -= give; }
-    }
     // Carve review time when reviews exist (studio: up to 3 min, travel: 1 min).
-    const reviewMinutes = reviews.length ? (mode === 'studio' ? Math.min(3, reviews.length + 1) : mode === 'travel' ? 1 : 0) : 0;
+    const reviewMinutes = reviews.length ? (mode === 'travel' ? 1 : 0) : 0;
     if (reviewMinutes) {
       let left = reviewMinutes;
       for (const tr of ['F', 'C', 'A'] as const) {
@@ -293,7 +288,7 @@ export function generateLesson(input: LessonInput): Lesson {
       }
     }
     // Travel: VoiceNerd companion replaces native reference pitches where the ear skill has a companion.
-    if ((mode === 'travel' || mode === 'studio') && perTrack.get('C')!.skill.companion) {
+    if (mode === 'travel' && perTrack.get('C')!.skill.companion) {
       const c = perTrack.get('C')!;
       const comp = companionFor(c.skill, c.m);
       if (comp && mode === 'travel') {

@@ -4,6 +4,9 @@ import { useStore } from '../state/store';
 import { MODE_INFO, PRACTICE_MODES, type PracticeMode, type PracticeSession } from '../db/schema';
 import { challengeDay, daysBetween, formatLong, addDays, weekdayShort } from '../lib/dates';
 import { getSkill } from '../engine/curriculum';
+import { weeklyHymn } from '../engine/lessonEngine';
+import { WEEKLY_HYMNS } from '../exercises/gen-piano';
+import { SaveProgress } from '../components/SaveProgress';
 import { practicedDates, weekConsistency } from '../engine/stats';
 import { Badge, Button, Card, cx, LinkButton, Notice, pct, Segmented, SectionTitle, TrackDot, Field, Input, TextArea } from '../components/ui';
 import { Icon } from '../components/Icon';
@@ -24,6 +27,8 @@ export function TodayPage() {
   const [reelSaved, setReelSaved] = useState(false);
 
   const day = challengeDay(today, data.profile.challengeStart);
+  const { hymn, week: hymnWeek } = weeklyHymn(day);
+  const ownHymn = data.settings.hymn.substitutes[String(hymnWeek)];
   const before = day === 0;
   const after = day === null;
   const practiced = useMemo(() => practicedDates(data.sessions, data.attempts), [data.sessions, data.attempts]);
@@ -35,6 +40,8 @@ export function TodayPage() {
   const assignments = lesson.modes[mode];
   const doneIds = new Set(sessionsToday.flatMap((s) => s.completedAssignmentIds));
   const results = Object.assign({}, ...sessionsToday.map((s) => s.results ?? {})) as NonNullable<PracticeSession['results']>;
+  const playgroundMode = assignments.some((a) => a.block === 'piano' && !a.exercise);
+  const focus = playgroundMode ? 'Playground Sessions + hymn reading' : lesson.primary.objective;
   const doneCount = assignments.filter((a) => doneIds.has(a.id)).length;
   const totalMin = assignments.reduce((s, a) => s + a.minutes, 0);
   const assessmentDone = lesson.assessment && data.assessments.some((a) => a.kind === lesson.assessment && (a.scheduledDate === today || a.date === today) && a.status === 'complete');
@@ -46,7 +53,7 @@ export function TodayPage() {
           <p className="academy-kicker">THE PIANO STUDIO · 2027</p>
           <p className="academy-date">{formatLong(today)}</p>
           <h1>{before ? `${daysBetween(today, data.profile.challengeStart)} days to go` : after ? 'Challenge complete' : `Day ${day} of 365`}</h1>
-          <p className="academy-hero-sub">{before ? 'Your year of reading and playing music begins here.' : after ? 'Keep practising — your course continues to adapt.' : lesson.primary.objective}</p>
+          <p className="academy-hero-sub">{before ? 'Your year of reading and playing music begins here.' : after ? 'Keep practising — your course continues to adapt.' : focus}</p>
           {data.profile.placementStatus === 'not-started' || data.profile.placementStatus === 'in-progress' ? (
             <Link className="academy-cta" to="/placement">{data.profile.placementStatus === 'in-progress' ? 'Continue placement' : 'Begin placement'} <span aria-hidden="true">→</span></Link>
           ) : assignments.find((a) => !doneIds.has(a.id)) ? (
@@ -97,7 +104,29 @@ export function TodayPage() {
         <p className="mt-2 text-sm text-muted">{MODE_INFO[mode].blurb} About {totalMin} minutes.</p>
       </section>
 
-      <Card>
+      <Card className="space-y-2">
+        <SectionTitle>Week {hymnWeek} · Hymn of the week</SectionTitle>
+        <h3 className="text-lg">{ownHymn || hymn.text}</h3>
+        {!ownHymn && <p className="text-sm text-muted">{hymn.tune} · {hymn.meter}</p>}
+        {ownHymn ? <p className="text-sm text-muted">Use your selected score from your hymnal.</p> : hymn.scoreUrl && <a href={hymn.scoreUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 font-medium text-on-accent">Open hymn sheet music ↗</a>}
+        <p className="text-xs text-muted">Choose a four-part setting. Keys and harmonizations may differ from your hymnal.</p>
+        <details className="pt-2">
+          <summary className="cursor-pointer text-sm font-medium text-accent">All 52 weekly hymns</summary>
+          <ol className="mt-2 max-h-96 space-y-2 overflow-y-auto pr-1">
+            {WEEKLY_HYMNS.map((h, index) => <li key={h.id} className="flex items-center justify-between gap-3 border-b border-line pb-2 text-sm">
+              <span><span className="text-xs text-muted">Week {index + 1}</span><br />{data.settings.hymn.substitutes[String(index + 1)] || h.text} <span className="text-xs text-muted">· {h.tune}</span></span>
+              {h.scoreUrl && !data.settings.hymn.substitutes[String(index + 1)] && <a href={h.scoreUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-medium text-accent underline">Score ↗</a>}
+            </li>)}
+          </ol>
+        </details>
+      </Card>
+
+      {playgroundMode ? <Card className="space-y-2">
+        <SectionTitle>Today's focus</SectionTitle>
+        <h2 className="text-xl">Playground Sessions + hymn reading</h2>
+        <p className="text-sm text-muted">Continue your next lesson, then use what you learned in the weekly hymn. Keep the beat during your first reading, even when you miss a note.</p>
+        <Link to="/learn/lab" className="text-sm font-medium text-accent">Optional skill drills and review ↗</Link>
+      </Card> : <Card>
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted"><TrackDot track={getSkill(lesson.primary.skillId).track} />Today's focus</div>
@@ -113,7 +142,7 @@ export function TodayPage() {
           <div className="mb-1 font-medium">Success today</div>
           <ul className="list-disc space-y-0.5 pl-5 text-muted">{lesson.successCriteria.map((c) => <li key={c}>{c}</li>)}</ul>
         </div>
-      </Card>
+      </Card>}
 
       <section className="academy-assignments">
         <SectionTitle action={<span className="text-sm text-muted">{doneCount}/{assignments.length} done</span>}>Today's practice</SectionTitle>
@@ -130,7 +159,7 @@ export function TodayPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">{sk && <TrackDot track={sk.track} />}<span className="font-medium">{a.title}</span></span>
-                    <span className="mt-0.5 block text-sm text-muted">{a.reason}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{a.reason}</span>{res?.note && a.block === 'piano' && !a.exercise && <span className="mt-1 block text-xs text-muted">{res.note}</span>}
                     <span className="mt-1 flex flex-wrap gap-1.5">
                       <Badge>{a.minutes} min</Badge>
                       {a.companion && <Badge tone="accent">VoiceNerd</Badge>}
@@ -189,6 +218,8 @@ export function TodayPage() {
         </div>
         <p className="mt-2 text-xs text-muted">Filled circles show minutes practised. A missed day never resets your challenge day — it simply follows the calendar.</p>
       </Card>
+
+      <SaveProgress />
 
       {!before && !after && day! < 365 && <p className="text-center text-xs text-faint">Tomorrow is day {day! + 1} · {formatLong(addDays(today, 1))}</p>}
     </div>

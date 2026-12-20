@@ -10,7 +10,7 @@ export const SCHEMA_VERSION = 1;
 export type PracticeMode = 'studio' | 'travel' | 'minimum' | 'silent';
 export const PRACTICE_MODES: PracticeMode[] = ['studio', 'travel', 'minimum', 'silent'];
 export const MODE_INFO: Record<PracticeMode, { label: string; minutes: number; blurb: string }> = {
-  studio: { label: 'Studio', minutes: 30, blurb: 'At the piano: piano skill, hymn of the week, then ear, theory and rhythm.' },
+  studio: { label: 'Studio', minutes: 42, blurb: 'Playground Sessions, hymn of the week, a fresh sight-read, then documentation.' },
   travel: { label: 'Travel', minutes: 15, blurb: 'No piano needed. Hymn study away from the keyboard, phone + VoiceNerd.' },
   minimum: { label: 'Minimum', minutes: 5, blurb: 'One priority skill + today’s hymn step.' },
   silent: { label: 'Silent', minutes: 12, blurb: 'No singing aloud. Digital piano with headphones, or silent fingering.' },

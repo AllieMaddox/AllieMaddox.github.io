@@ -14,7 +14,7 @@ import type { AudioClip, ExerciseItem, ExerciseParams, NMeasure, NotationSpec } 
 import { clamp, itemId, secPerTick } from './common';
 import hymns from '../content/hymns.json';
 
-export interface Hymn { id: string; tune: string; text: string; meter: string; tier: number }
+export interface Hymn { id: string; tune: string; text: string; meter: string; tier: number; scoreUrl?: string }
 export const WEEKLY_HYMNS = hymns.weekly as Hymn[];
 export const MONTHLY_HYMNS = hymns.monthly as Hymn[];
 export const HYMN_SOURCES = 'hymnary.org, the Open Hymnal Project, CPDL or IMSLP';

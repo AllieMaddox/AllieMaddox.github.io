@@ -41,9 +41,9 @@ export function PracticePage() {
     return fresh ?? startSession(mode as PracticeMode, lesson);
   };
 
-  const markDone = async (accuracy?: number, note?: string) => {
+  const markDone = async (accuracy?: number, note?: string, manualMinutes?: number) => {
     const s = await getSession();
-    const secs = Math.round((Date.now() - startedAt.current) / 1000);
+    const secs = manualMinutes === undefined ? Math.round((Date.now() - startedAt.current) / 1000) : Math.round(manualMinutes * 60);
     const ids = s.completedAssignmentIds.includes(assignment.id) ? s.completedAssignmentIds : [...s.completedAssignmentIds, assignment.id];
     const results = { ...(s.results ?? {}), [assignment.id]: { accuracy, note } };
     await updateSession({ ...s, completedAssignmentIds: ids, results, activeSeconds: (s.activeSeconds ?? 0) + Math.min(secs, 3600) });
@@ -51,6 +51,15 @@ export function PracticePage() {
   };
 
   const back = () => nav('/');
+
+  if (assignment.block === 'piano' && !assignment.exercise) {
+    const previous = [...data.sessions].sort((a, b) => b.date.localeCompare(a.date)).flatMap((session) =>
+      Object.entries(session.results ?? {}).filter(([id, result]) => id.endsWith('-studio-playground') && result.note).map(([, result]) => ({ date: session.date, note: result.note! })))[0];
+    return <PlaygroundTask assignment={assignment} previous={previous} onSave={async (minutes, note) => {
+      await markDone(undefined, note, minutes);
+      back();
+    }} />;
+  }
 
   if (assignment.block === 'doc') {
     return (
@@ -79,10 +88,46 @@ export function PracticePage() {
     }} />;
   }
 
-  return <ExercisePlay assignment={assignment} runNo={runNo} date={date} onRecorded={async (r, sessionId) => {
+  return <>{assignment.block === 'hymn' && <WeeklyScore date={date} assignment={assignment} />}<ExercisePlay assignment={assignment} runNo={runNo} date={date} onRecorded={async (r, sessionId) => {
     void sessionId;
     await markDone(r.total ? r.accuracy : undefined);
-  }} getSession={getSession} onExit={back} />;
+  }} getSession={getSession} onExit={back} /></>;
+}
+
+function PlaygroundTask({ assignment, previous, onSave }: { assignment: Assignment; previous?: { date: string; note: string }; onSave: (minutes: number, note: string) => Promise<void> }) {
+  const [lesson, setLesson] = useState('');
+  const [minutes, setMinutes] = useState(String(assignment.minutes));
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+  const amount = Number(minutes);
+  return <div className="space-y-4">
+    <PageHeader eyebrow="Primary piano curriculum" title="Playground Sessions" subtitle="Continue the next lesson in your current level." />
+    <Card className="space-y-3 text-[15px]">
+      <p>Work through Bootcamp in sequence at your own level. Read the staff rather than relying on note labels, keep a steady beat, and repeat the difficult spots before moving on. Apply today's reading skill to your hymn afterward.</p>
+      <a href="https://www.playgroundsessions.com/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 font-medium text-on-accent">Open Playground Sessions ↗</a>
+      {previous && <p className="text-sm text-muted">Last logged ({previous.date}): {previous.note}</p>}
+    </Card>
+    <Card className="space-y-3">
+      <Field label="Level / lesson completed"><Input value={lesson} onChange={(e) => setLesson(e.target.value)} placeholder="e.g. Rookie Bootcamp, lesson 12" /></Field>
+      <Field label="Minutes practised"><Input type="number" inputMode="numeric" min={1} max={60} value={minutes} onChange={(e) => setMinutes(e.target.value)} /></Field>
+      <Field label="What was difficult? (optional)"><TextArea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+      <Notice>Progress is logged manually. Playground Sessions does not send scores to this app.</Notice>
+      <Button className="w-full" disabled={saving || !lesson.trim() || !Number.isFinite(amount) || amount < 1 || amount > 60} onClick={async () => { setSaving(true); try { await onSave(amount, [lesson.trim(), `${amount} min`, notes.trim()].filter(Boolean).join(' · ')); } finally { setSaving(false); } }}>Save practice</Button>
+    </Card>
+  </div>;
+}
+
+function WeeklyScore({ date, assignment }: { date: string; assignment: Assignment }) {
+  const { data } = useStore();
+  const { hymn, week } = weeklyHymn(challengeDay(date, data.profile.challengeStart));
+  const own = data.settings.hymn.substitutes[String(week)];
+  const step = assignment.exercise?.params?.step ?? 0;
+  if (assignment.exercise?.params?.variant !== 'away' && UNFAMILIAR_STEPS.includes(step)) return null;
+  return <Card className="mb-4 space-y-2">
+    <p className="font-medium">Week {week} · {own || hymn.text}</p>
+    <p className="text-sm text-muted">{own ? 'Use the score from your own hymnal.' : `Tune: ${hymn.tune}. Choose a four-part score; keys and arrangements can vary.`}</p>
+    {!own && hymn.scoreUrl && <a className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 font-medium text-on-accent" href={hymn.scoreUrl} target="_blank" rel="noopener noreferrer">Open hymn sheet music ↗</a>}
+  </Card>;
 }
 
 /** The correct answer of a worked example, in words, where the input has one. */
@@ -143,7 +188,7 @@ function ExercisePlay({ assignment, runNo, date, onRecorded, getSession, onExit 
   const stage = data.mastery.find((m) => m.skillId === assignment.skillId)?.stage ?? 0;
   const inProgress = typeof localStorage !== 'undefined' && !!localStorage.getItem(`mp-run:${assignment.id}#${runNo}`);
   // The weekly hymn block repeats daily, so its introduction is shown only the first time.
-  const [learning, setLearning] = useState((assignment.block === 'hymn' ? stage === 0 : stage <= 2) && !!assignment.skillId && !inProgress);
+  const [learning, setLearning] = useState(ex.type !== 'hymn-reading' && (assignment.block === 'hymn' ? stage === 0 : stage <= 2) && !!assignment.skillId && !inProgress);
   const paramKey = JSON.stringify(ex.params ?? {});
   const items = useMemo(() => generateSet({ type: ex.type, level: ex.level, params: withProfile(ex.params, data.profile) }, ex.count, `${assignment.id}#${runNo}`),
     // eslint-disable-next-line react-hooks/exhaustive-deps

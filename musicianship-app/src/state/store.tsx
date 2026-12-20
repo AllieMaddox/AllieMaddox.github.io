@@ -162,13 +162,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       lessonFor(date) {
         const d = get();
         const stored = d.lessons.find((l) => l.id === date);
-        if (stored && stored.engineVersion === ENGINE_VERSION) return stored;
+        if (stored && (stored.engineVersion === ENGINE_VERSION || d.sessions.some((session) => session.date === date))) return stored;
         return generateLesson(lessonInput(date));
       },
       async ensureLesson(date) {
         const d = get();
         const stored = d.lessons.find((l) => l.id === date);
-        if (stored && stored.engineVersion === ENGINE_VERSION) return stored;
+        if (stored && (stored.engineVersion === ENGINE_VERSION || d.sessions.some((session) => session.date === date))) return stored;
         const l = generateLesson(lessonInput(date));
         await db.put('lessons', l);
         commit((x) => ({ ...x, lessons: [...x.lessons.filter((y) => y.id !== date), l] }));
